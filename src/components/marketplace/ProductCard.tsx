@@ -5,7 +5,7 @@ import { Product } from '../../lib/types/marketplace';
 import { Star, Heart, ShoppingBag, Check } from 'lucide-react';
 import ProductImage from '../ui/ProductImage';
 import { useCart } from '../providers/CartProvider';
-import { formatPrice } from '../../lib/constants';
+import { formatPrice, getDiscountPercent } from '../../lib/constants';
 import { getSellerById } from '../../lib/data/mockData';
 
 interface ProductCardProps {
@@ -24,14 +24,11 @@ export default memo(function ProductCard({ product, onQuickView }: ProductCardPr
     if (product.stock === 0) return;
     addToCart(product);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1400);
+    const id = setTimeout(() => setAdded(false), 1400);
+    return () => clearTimeout(id);
   };
 
-  const discount = product.originalPrice
-    ? Math.round(
-        ((product.originalPrice - product.price) / product.originalPrice) * 100
-      )
-    : 0;
+  const discount = getDiscountPercent(product.price, product.originalPrice);
 
   return (
     <article className="group flex flex-col">

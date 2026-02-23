@@ -146,9 +146,13 @@ export default function Footer() {
             {/* Brand */}
             <div className="lg:col-span-4">
               <Link href="/" className="mb-5 inline-flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-green text-sm font-bold text-white">
-                  S
-                </div>
+                <img
+                  src="/images/logo/samki_logo.png"
+                  alt="Samki Digital Market"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-full object-cover"
+                />
                 <span className="text-base font-semibold text-white">
                   Samki Digital Market
                 </span>

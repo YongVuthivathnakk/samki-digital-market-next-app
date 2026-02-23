@@ -43,11 +43,11 @@ export default function FeaturedProductsShowcase() {
             return (
               <FadeIn key={product.id} delay={80 + i * 120} duration={650} scale={0.96}>
                 <Link
-                  href={`/marketplace?product=${product.id}`}
+                  href={`/product/${product.id}`}
                   className="card-lift group block overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow duration-500 hover:shadow-xl hover:shadow-gray-200/60"
                 >
                   {/* Image with hover overlay */}
-                  <div className="img-hover-overlay relative aspect-[4/5] overflow-hidden bg-cream-white">
+                  <div className="img-hover-overlay relative aspect-4/5 overflow-hidden bg-cream-white">
                     <ProductImage
                       src={
                         product.imageUrls[0] ||
@@ -55,7 +55,7 @@ export default function FeaturedProductsShowcase() {
                       }
                       alt={product.name}
                       fill
-                      className="object-cover transition-transform duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+                      className="object-cover transition-transform duration-800 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                     {product.isOrganic && (
@@ -86,7 +86,7 @@ export default function FeaturedProductsShowcase() {
                       </span>
                       <div className="flex items-center gap-1 text-xs text-gray-400">
                         <Star className="h-3 w-3 fill-current text-muted-gold" />
-                        {product.rating || '4.5'}
+                        {product.rating ?? 'N/A'}
                       </div>
                     </div>
                   </div>

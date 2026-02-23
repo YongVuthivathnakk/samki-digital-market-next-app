@@ -35,7 +35,7 @@ export type SortOption = (typeof SORT_OPTIONS)[number]['value'];
 
 /** Format price from cents to display string */
 export function formatPrice(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
+  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /** Count active filters (shared by marketplace page + FilterSidebar) */
@@ -48,4 +48,18 @@ export function getActiveFilterCount(filters: FilterState): number {
     (filters.crueltyFreeOnly ? 1 : 0) +
     (filters.priceRange[0] !== 0 || filters.priceRange[1] !== 10000 ? 1 : 0)
   );
+}
+
+/** Skin types — single source of truth */
+export const SKIN_TYPES = ['Normal', 'Dry', 'Oily', 'Combination', 'Sensitive'] as const;
+
+/** Order / cart pricing constants (in cents) */
+export const FREE_SHIPPING_THRESHOLD = 5000;
+export const SHIPPING_COST = 599;
+export const TAX_RATE = 0.08;
+
+/** Calculate discount percentage */
+export function getDiscountPercent(price: number, originalPrice?: number): number {
+  if (!originalPrice || originalPrice <= price) return 0;
+  return Math.round(((originalPrice - price) / originalPrice) * 100);
 }

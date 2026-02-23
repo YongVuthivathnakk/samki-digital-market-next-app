@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CreditCard, Truck, ShieldCheck, Lock, ArrowLeft, Check } from 'lucide-react';
 import { useCart } from '../../components/providers/CartProvider';
-import { formatPrice } from '../../lib/constants';
+import { formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_COST, TAX_RATE } from '../../lib/constants';
 import FadeIn from '../../components/ui/FadeIn';
 import ProductImage from '../../components/ui/ProductImage';
 
@@ -25,11 +25,11 @@ export default function CheckoutPage() {
   });
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal'>('card');
 
-  const updateShipping = (field: string, value: string) =>
+  const updateShipping = (field: keyof typeof shipping, value: string) =>
     setShipping((prev) => ({ ...prev, [field]: value }));
 
-  const shippingCost = totalPrice >= 5000 ? 0 : 599;
-  const tax = Math.round(totalPrice * 0.08);
+  const shippingCost = totalPrice >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+  const tax = Math.round(totalPrice * TAX_RATE);
   const total = totalPrice + shippingCost + tax;
 
   if (items.length === 0) {

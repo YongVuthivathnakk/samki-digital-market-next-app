@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ShoppingBag, Search, ChevronDown } from 'lucide-react';
@@ -35,7 +36,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const searchRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { totalItems } = useCart();
@@ -68,12 +68,17 @@ export default function Navbar() {
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-green text-sm font-bold text-white">
-              S
-            </span>
+          <Link href="/" className="flex items-center gap-2">
+            <Image
+              src="/images/logo/samki_logo.png"
+              alt="Samki Digital Market"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-full object-cover"
+              priority
+            />
             <span className="hidden text-base font-semibold text-forest-charcoal sm:block">
-              Samki
+              Samki Digital Market
             </span>
           </Link>
 
@@ -100,6 +105,8 @@ export default function Navbar() {
               onMouseLeave={() => setCatOpen(false)}
             >
               <button
+                aria-expanded={catOpen}
+                aria-haspopup="true"
                 className={`flex items-center gap-1 rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
                   catOpen ? 'text-forest-charcoal' : 'text-gray-500 hover:text-forest-charcoal'
                 }`}
@@ -109,7 +116,7 @@ export default function Navbar() {
               </button>
               {catOpen && (
                 <div className="absolute left-0 top-full pt-1">
-                  <div className="w-48 origin-top animate-fade-in-down rounded-md border border-gray-100 bg-white py-1 shadow-lg">
+                  <div role="menu" className="w-48 origin-top animate-fade-in-down rounded-md border border-gray-100 bg-white py-1 shadow-lg">
                     {NAV_CATEGORIES.map(({ display, value }) => (
                       <Link
                         key={value}
@@ -131,11 +138,11 @@ export default function Navbar() {
             <form onSubmit={handleSearch} className="relative hidden md:block">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <input
-                ref={searchRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search..."
+                aria-label="Search products"
                 className="w-44 rounded-md border border-gray-200 bg-gray-50/80 py-1.5 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 transition-all duration-300 focus:w-56 focus:border-sage-green focus:bg-white focus:outline-none focus:ring-1 focus:ring-sage-green/30"
               />
             </form>

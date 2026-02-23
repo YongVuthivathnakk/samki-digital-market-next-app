@@ -118,7 +118,7 @@ export default function SellerDashboardPage() {
 
       {/* Mobile sidebar toggle */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setSidebarOpen(false)}>
+        <div className="fixed inset-0 top-[65px] z-40 lg:hidden" onClick={() => setSidebarOpen(false)}>
           <div className="absolute inset-0 bg-black/30" />
           <aside className="absolute left-0 top-0 h-full w-60 border-r border-gray-100 bg-white shadow-xl">
             <div className="flex h-full flex-col px-4 py-6">
@@ -150,7 +150,7 @@ export default function SellerDashboardPage() {
       {/* Main content */}
       <div className="flex-1 overflow-auto">
         {/* Top bar */}
-        <div className="sticky top-16 z-10 flex items-center justify-between border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur-sm sm:px-6">
+        <div className="sticky top-[65px] z-10 flex items-center justify-between border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}

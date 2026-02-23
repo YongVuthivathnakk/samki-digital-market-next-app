@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useCart } from '../../../components/providers/CartProvider';
 import ProductImage from '../../../components/ui/ProductImage';
-import { formatPrice } from '../../../lib/constants';
+import { formatPrice, FREE_SHIPPING_THRESHOLD, SHIPPING_COST, TAX_RATE } from '../../../lib/constants';
 import FadeIn from '../../../components/ui/FadeIn';
 
 export default function CartPage() {
@@ -138,13 +138,13 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Shipping</span>
-                  <span className={totalPrice >= 5000 ? 'text-sage-green font-medium' : ''}>
-                    {totalPrice >= 5000 ? 'Free' : formatPrice(599)}
+                  <span className={totalPrice >= FREE_SHIPPING_THRESHOLD ? 'text-sage-green font-medium' : ''}>
+                    {totalPrice >= FREE_SHIPPING_THRESHOLD ? 'Free' : formatPrice(SHIPPING_COST)}
                   </span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Tax</span>
-                  <span>{formatPrice(Math.round(totalPrice * 0.08))}</span>
+                  <span>{formatPrice(Math.round(totalPrice * TAX_RATE))}</span>
                 </div>
                 <div className="border-t border-gray-100 pt-3">
                   <div className="flex justify-between font-semibold text-gray-900">
@@ -152,17 +152,17 @@ export default function CartPage() {
                     <span>
                       {formatPrice(
                         totalPrice +
-                        (totalPrice >= 5000 ? 0 : 599) +
-                        Math.round(totalPrice * 0.08)
+                        (totalPrice >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST) +
+                        Math.round(totalPrice * TAX_RATE)
                       )}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {totalPrice < 5000 && (
+              {totalPrice < FREE_SHIPPING_THRESHOLD && (
                 <p className="mt-4 text-xs text-gray-400">
-                  Add {formatPrice(5000 - totalPrice)} more for free shipping
+                  Add {formatPrice(FREE_SHIPPING_THRESHOLD - totalPrice)} more for free shipping
                 </p>
               )}
 

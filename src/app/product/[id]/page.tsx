@@ -19,12 +19,12 @@ import {
 import ProductImage from '../../../components/ui/ProductImage';
 import FadeIn from '../../../components/ui/FadeIn';
 import { useCart } from '../../../components/providers/CartProvider';
-import { formatPrice } from '../../../lib/constants';
+import { formatPrice, getDiscountPercent } from '../../../lib/constants';
 import { getProductById, getSellerById, getReviewsByProduct, getProductsBySeller } from '../../../lib/data/mockData';
 
 export default function ProductDetailPage() {
   const params = useParams();
-  const productId = params.id as string;
+  const productId = typeof params.id === 'string' ? params.id : params.id?.[0] ?? '';
   const product = getProductById(productId);
   const seller = product ? getSellerById(product.sellerId) : undefined;
   const reviews = product ? getReviewsByProduct(product.id) : [];
@@ -58,15 +58,14 @@ export default function ProductDetailPage() {
     );
   }
 
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
+  const discount = getDiscountPercent(product.price, product.originalPrice);
 
   const handleAdd = () => {
     if (product.stock === 0) return;
     for (let i = 0; i < quantity; i++) addToCart(product);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1400);
+    const id = setTimeout(() => setAdded(false), 1400);
+    return () => clearTimeout(id);
   };
 
   const avgRating = reviews.length > 0

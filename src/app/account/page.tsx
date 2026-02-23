@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import ProductImage from '../../components/ui/ProductImage';
 import FadeIn from '../../components/ui/FadeIn';
-import { formatPrice } from '../../lib/constants';
+import { formatPrice, SKIN_TYPES } from '../../lib/constants';
 import { mockUser, mockOrders, getProductById } from '../../lib/data/mockData';
 
 type Tab = 'orders' | 'wishlist' | 'settings';
@@ -268,17 +268,18 @@ export default function AccountPage() {
                     <div>
                       <label className="mb-2 block text-xs font-medium text-gray-600">Skin type</label>
                       <div className="flex flex-wrap gap-2">
-                        {['Normal', 'Dry', 'Oily', 'Combination', 'Sensitive'].map((type) => (
-                          <span
+                        {SKIN_TYPES.map((type) => (
+                          <button
                             key={type}
-                            className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                            type="button"
+                            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                               user.skinType === type
                                 ? 'border-sage-green bg-sage-green/10 text-sage-green'
-                                : 'border-gray-200 text-gray-400'
+                                : 'border-gray-200 text-gray-400 hover:border-gray-300'
                             }`}
                           >
                             {type}
-                          </span>
+                          </button>
                         ))}
                       </div>
                     </div>

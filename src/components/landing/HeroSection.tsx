@@ -1,6 +1,5 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Leaf } from 'lucide-react';
 import ProductImage from '../ui/ProductImage';
@@ -18,8 +17,6 @@ function StatCounter({ end, suffix, run }: { end: number; suffix: string; run: b
   const count = useAnimatedCounter(end, run);
   return <>{count}{suffix}</>;
 }
-
-const EASE = SPRING_EASE;
 
 export default function HeroSection() {
   const { ref, inView } = useInView({ threshold: 0.05 });
@@ -49,7 +46,7 @@ export default function HeroSection() {
               style={{
                 opacity: inView ? 1 : 0,
                 transform: inView ? 'none' : 'translateY(18px) scale(0.95)',
-                transition: `opacity 0.5s ${EASE} 0.1s, transform 0.7s ${EASE} 0.1s`,
+                transition: `opacity 0.5s ${SPRING_EASE} 0.1s, transform 0.7s ${SPRING_EASE} 0.1s`,
               }}
             >
               <Leaf className="h-3.5 w-3.5 text-sage-green" />
@@ -61,7 +58,7 @@ export default function HeroSection() {
               style={{
                 opacity: inView ? 1 : 0,
                 transform: inView ? 'none' : 'translateY(28px)',
-                transition: `opacity 0.6s ${EASE} 0.2s, transform 0.8s ${EASE} 0.2s`,
+                transition: `opacity 0.6s ${SPRING_EASE} 0.2s, transform 0.8s ${SPRING_EASE} 0.2s`,
               }}
             >
               Where <em className="not-italic text-sage-green">beautiful skin</em> meets business growth
@@ -72,7 +69,7 @@ export default function HeroSection() {
               style={{
                 opacity: inView ? 1 : 0,
                 transform: inView ? 'none' : 'translateY(20px)',
-                transition: `opacity 0.5s ${EASE} 0.38s, transform 0.7s ${EASE} 0.38s`,
+                transition: `opacity 0.5s ${SPRING_EASE} 0.38s, transform 0.7s ${SPRING_EASE} 0.38s`,
               }}
             >
               The curated platform for skincare brands to launch, showcase, and
@@ -84,7 +81,7 @@ export default function HeroSection() {
               style={{
                 opacity: inView ? 1 : 0,
                 transform: inView ? 'none' : 'translateY(18px)',
-                transition: `opacity 0.5s ${EASE} 0.52s, transform 0.7s ${EASE} 0.52s`,
+                transition: `opacity 0.5s ${SPRING_EASE} 0.52s, transform 0.7s ${SPRING_EASE} 0.52s`,
               }}
             >
               <Link
@@ -107,7 +104,7 @@ export default function HeroSection() {
               className="mt-12 flex gap-10"
               style={{
                 opacity: inView ? 1 : 0,
-                transition: `opacity 0.6s ${EASE} 0.7s`,
+                transition: `opacity 0.6s ${SPRING_EASE} 0.7s`,
               }}
             >
               {stats.map((stat, i) => (
@@ -116,7 +113,7 @@ export default function HeroSection() {
                   style={{
                     opacity: inView ? 1 : 0,
                     transform: inView ? 'none' : 'translateY(12px)',
-                    transition: `opacity 0.5s ${EASE} ${0.75 + i * 0.1}s, transform 0.6s ${EASE} ${0.75 + i * 0.1}s`,
+                    transition: `opacity 0.5s ${SPRING_EASE} ${0.75 + i * 0.1}s, transform 0.6s ${SPRING_EASE} ${0.75 + i * 0.1}s`,
                   }}
                 >
                   <div className="text-2xl font-semibold text-forest-charcoal">
@@ -134,13 +131,13 @@ export default function HeroSection() {
             style={{
               opacity: inView ? 1 : 0,
               transform: inView ? 'none' : 'translateY(30px) scale(0.96)',
-              transition: `opacity 0.7s ${EASE} 0.6s, transform 0.9s ${EASE} 0.6s`,
+              transition: `opacity 0.7s ${SPRING_EASE} 0.6s, transform 0.9s ${SPRING_EASE} 0.6s`,
             }}
           >
             <div className="mx-auto grid max-w-sm grid-cols-2 gap-3">
-              <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-gray-100">
+              <div className="relative aspect-3/4 overflow-hidden rounded-xl bg-gray-100">
                 <ProductImage
-                  src="/images/products/serum-hero.jpg"
+                  src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&h=800&fit=crop"
                   alt="Premium Vitamin C Serum"
                   fill
                   priority
@@ -151,9 +148,9 @@ export default function HeroSection() {
                   <span className="text-[10px] font-medium text-forest-charcoal">Best Seller</span>
                 </div>
               </div>
-              <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-gray-100">
+              <div className="relative aspect-3/4 overflow-hidden rounded-xl bg-gray-100">
                 <ProductImage
-                  src="/images/products/hyaluronic-serum.jpg"
+                  src="https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=600&h=800&fit=crop"
                   alt="Hyaluronic Acid Serum"
                   fill
                   className="object-cover"
@@ -172,15 +169,15 @@ export default function HeroSection() {
               <div className="space-y-4">
                 {/* Top-left image — first to appear */}
                 <div
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-gray-100"
+                  className="relative aspect-3/4 overflow-hidden rounded-2xl bg-gray-100"
                   style={{
                     opacity: inView ? 1 : 0,
                     transform: inView ? 'none' : 'translateY(40px) scale(0.94)',
-                    transition: `opacity 0.7s ${EASE} 0.25s, transform 0.9s ${EASE} 0.25s`,
+                    transition: `opacity 0.7s ${SPRING_EASE} 0.25s, transform 0.9s ${SPRING_EASE} 0.25s`,
                   }}
                 >
                   <ProductImage
-                    src="/images/products/serum-hero.jpg"
+                    src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&h=800&fit=crop"
                     alt="Premium Vitamin C Serum"
                     fill
                     priority
@@ -197,11 +194,11 @@ export default function HeroSection() {
                   style={{
                     opacity: inView ? 1 : 0,
                     transform: inView ? 'none' : 'translateY(40px) scale(0.94)',
-                    transition: `opacity 0.7s ${EASE} 0.55s, transform 0.9s ${EASE} 0.55s`,
+                    transition: `opacity 0.7s ${SPRING_EASE} 0.55s, transform 0.9s ${SPRING_EASE} 0.55s`,
                   }}
                 >
                   <ProductImage
-                    src="/images/products/moisturizer-hero.jpg"
+                    src="https://images.unsplash.com/photo-1612817288484-6f916006741a?w=600&h=600&fit=crop"
                     alt="Rose Moisturizer"
                     fill
                     className="object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
@@ -216,11 +213,11 @@ export default function HeroSection() {
                   style={{
                     opacity: inView ? 1 : 0,
                     transform: inView ? 'none' : 'translateY(40px) scale(0.94)',
-                    transition: `opacity 0.7s ${EASE} 0.4s, transform 0.9s ${EASE} 0.4s`,
+                    transition: `opacity 0.7s ${SPRING_EASE} 0.4s, transform 0.9s ${SPRING_EASE} 0.4s`,
                   }}
                 >
                   <ProductImage
-                    src="/images/products/hyaluronic-serum.jpg"
+                    src="https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=600&h=600&fit=crop"
                     alt="Hyaluronic Acid Serum"
                     fill
                     className="object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
@@ -232,15 +229,15 @@ export default function HeroSection() {
                 </div>
                 {/* Bottom-right */}
                 <div
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-gray-100"
+                  className="relative aspect-3/4 overflow-hidden rounded-2xl bg-gray-100"
                   style={{
                     opacity: inView ? 1 : 0,
                     transform: inView ? 'none' : 'translateY(40px) scale(0.94)',
-                    transition: `opacity 0.7s ${EASE} 0.65s, transform 0.9s ${EASE} 0.65s`,
+                    transition: `opacity 0.7s ${SPRING_EASE} 0.65s, transform 0.9s ${SPRING_EASE} 0.65s`,
                   }}
                 >
                   <ProductImage
-                    src="/images/products/rosehip-oil.jpg"
+                    src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=600&h=800&fit=crop"
                     alt="Rose Hip Facial Oil"
                     fill
                     className="object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"

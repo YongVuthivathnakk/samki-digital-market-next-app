@@ -20,7 +20,7 @@ export default function SellerRegisterPage() {
     shippingPolicy: 'Free shipping on orders over $50',
   });
 
-  const update = (field: string, value: string) =>
+  const update = (field: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -240,10 +240,10 @@ export default function SellerRegisterPage() {
                   />
                   <label htmlFor="sellerTerms" className="text-xs leading-relaxed text-gray-500">
                     I agree to the{' '}
-                    <span className="text-sage-green cursor-pointer">Seller Agreement</span>,{' '}
-                    <span className="text-sage-green cursor-pointer">Commission Structure</span>{' '}
+                    <Link href="/terms" className="text-sage-green hover:text-sage-dark">Seller Agreement</Link>,{' '}
+                    <Link href="/terms" className="text-sage-green hover:text-sage-dark">Commission Structure</Link>{' '}
                     and{' '}
-                    <span className="text-sage-green cursor-pointer">Marketplace Guidelines</span>
+                    <Link href="/terms" className="text-sage-green hover:text-sage-dark">Marketplace Guidelines</Link>
                   </label>
                 </div>
               </div>

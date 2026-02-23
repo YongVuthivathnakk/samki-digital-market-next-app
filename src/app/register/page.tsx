@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, Leaf, Check } from 'lucide-react';
-
-const SKIN_TYPES = ['Normal', 'Dry', 'Oily', 'Combination', 'Sensitive'];
+import { SKIN_TYPES } from '../../lib/constants';
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +18,7 @@ export default function RegisterPage() {
     e.preventDefault();
   };
 
-  const update = (field: string, value: string) =>
+  const update = (field: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const passwordChecks = [
@@ -159,9 +158,9 @@ export default function RegisterPage() {
               />
               <label htmlFor="terms" className="text-xs leading-relaxed text-gray-500">
                 I agree to the{' '}
-                <span className="text-sage-green cursor-pointer hover:text-sage-dark">Terms of Service</span>{' '}
+                <Link href="/terms" className="text-sage-green hover:text-sage-dark">Terms of Service</Link>{' '}
                 and{' '}
-                <span className="text-sage-green cursor-pointer hover:text-sage-dark">Privacy Policy</span>
+                <Link href="/privacy" className="text-sage-green hover:text-sage-dark">Privacy Policy</Link>
               </label>
             </div>
 

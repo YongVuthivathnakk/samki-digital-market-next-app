@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { Star, Shield, MapPin, Calendar, Package, ArrowRight } from 'lucide-react';
 import ProductImage from '../../../components/ui/ProductImage';
 import FadeIn from '../../../components/ui/FadeIn';
-import { formatPrice } from '../../../lib/constants';
+import { formatPrice, getDiscountPercent } from '../../../lib/constants';
 import { getSellerById, getProductsBySeller } from '../../../lib/data/mockData';
 
 export default function SellerShopPage() {
   const params = useParams();
-  const sellerId = params.id as string;
+  const sellerId = typeof params.id === 'string' ? params.id : params.id?.[0] ?? '';
   const seller = getSellerById(sellerId);
   const products = getProductsBySeller(sellerId);
 
@@ -34,7 +34,7 @@ export default function SellerShopPage() {
   return (
     <div>
       {/* Hero Banner */}
-      <div className="relative h-48 bg-gradient-to-r from-forest-charcoal to-forest-charcoal/80 sm:h-56">
+      <div className="relative h-48 bg-linear-to-r from-forest-charcoal to-forest-charcoal/80 sm:h-56">
         <div
           className="pointer-events-none absolute inset-0 opacity-4"
           style={{ backgroundImage: 'url(/images/backgrounds/botanical-pattern.png)', backgroundSize: '500px', backgroundRepeat: 'repeat', filter: 'invert(1)' }}
@@ -145,9 +145,9 @@ export default function SellerShopPage() {
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   />
-                  {product.originalPrice && (
+                  {product.originalPrice && getDiscountPercent(product.price, product.originalPrice) > 0 && (
                     <span className="absolute left-3 top-3 rounded bg-forest-charcoal px-2 py-0.5 text-[11px] font-semibold text-white">
-                      -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                      -{getDiscountPercent(product.price, product.originalPrice)}%
                     </span>
                   )}
                   {product.stock === 0 && (
