@@ -14,7 +14,6 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn, formatPrice } from "@/lib/utils";
 import type { FEATURED_PRODUCTS_QUERYResult } from "@/sanity.types";
 
@@ -52,7 +51,7 @@ export function FeaturedCarousel({ products }: FeaturedCarouselProps) {
   }
 
   return (
-    <div className="relative w-full bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+    <div className="relative w-full overflow-hidden rounded-2xl bg-linear-to-br from-zinc-900 via-zinc-800 to-emerald-950 dark:from-zinc-950 dark:via-zinc-900 dark:to-emerald-950/60">
       <Carousel
         setApi={setApi}
         opts={{
@@ -68,7 +67,7 @@ export function FeaturedCarousel({ products }: FeaturedCarouselProps) {
         ]}
         className="w-full"
       >
-        <CarouselContent className="-ml-0">
+        <CarouselContent className="ml-0">
           {products.map((product) => (
             <CarouselItem key={product._id} className="pl-0">
               <FeaturedSlide product={product} />
@@ -76,9 +75,9 @@ export function FeaturedCarousel({ products }: FeaturedCarouselProps) {
           ))}
         </CarouselContent>
 
-        {/* Navigation arrows - positioned inside */}
-        <CarouselPrevious className="left-4 border-zinc-700 bg-zinc-800/80 text-white hover:bg-zinc-700 hover:text-white sm:left-8" />
-        <CarouselNext className="right-4 border-zinc-700 bg-zinc-800/80 text-white hover:bg-zinc-700 hover:text-white sm:right-8" />
+        {/* Navigation arrows */}
+        <CarouselPrevious className="left-4 h-10 w-10 border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white sm:left-6" />
+        <CarouselNext className="right-4 h-10 w-10 border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white sm:right-6" />
       </Carousel>
 
       {/* Dot indicators */}
@@ -90,10 +89,10 @@ export function FeaturedCarousel({ products }: FeaturedCarouselProps) {
               type="button"
               onClick={() => scrollTo(index)}
               className={cn(
-                "h-2 w-2 rounded-full transition-all duration-300",
+                "h-2 rounded-full transition-all duration-300",
                 current === index
-                  ? "w-6 bg-white"
-                  : "bg-white/40 hover:bg-white/60",
+                  ? "w-8 bg-emerald-400"
+                  : "w-2 bg-white/30 hover:bg-white/50",
               )}
               aria-label={`Go to slide ${index + 1}`}
             />
@@ -112,16 +111,16 @@ function FeaturedSlide({ product }: FeaturedSlideProps) {
   const mainImage = product.images?.[0]?.asset?.url;
 
   return (
-    <div className="flex min-h-[400px] flex-col md:min-h-[450px] md:flex-row lg:min-h-[500px]">
-      {/* Image Section - Left side (60% on desktop) */}
-      <div className="relative h-64 w-full md:h-auto md:w-3/5">
+    <div className="flex min-h-95 flex-col md:min-h-105 md:flex-row lg:min-h-115">
+      {/* Image Section */}
+      <div className="relative h-60 w-full md:h-auto md:w-1/2">
         {mainImage ? (
           <Image
             src={mainImage}
             alt={product.name ?? "Featured product"}
             fill
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, 60vw"
+            sizes="(max-width: 768px) 100vw, 50vw"
             priority
           />
         ) : (
@@ -130,20 +129,17 @@ function FeaturedSlide({ product }: FeaturedSlideProps) {
           </div>
         )}
 
-        {/* Gradient overlay for image edge blending */}
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-zinc-900/90 dark:to-zinc-950/90 hidden md:block" />
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/90 via-transparent to-transparent md:hidden" />
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-linear-to-r from-transparent to-zinc-900/80 hidden md:block dark:to-zinc-950/80" />
+        <div className="absolute inset-0 bg-linear-to-t from-zinc-900/80 via-transparent to-transparent md:hidden dark:from-zinc-950/80" />
       </div>
 
-      {/* Content Section - Right side (40% on desktop) */}
-      <div className="flex w-full flex-col justify-center px-6 py-8 md:w-2/5 md:px-10 lg:px-16">
+      {/* Content Section */}
+      <div className="flex w-full flex-col justify-center px-6 py-8 md:w-1/2 md:px-12 lg:px-16">
         {product.category && (
-          <Badge
-            variant="secondary"
-            className="mb-4 w-fit bg-amber-500/20 text-amber-400 hover:bg-amber-500/30"
-          >
+          <span className="mb-3 inline-block w-fit rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-400">
             {product.category.title}
-          </Badge>
+          </span>
         )}
 
         <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
@@ -151,20 +147,20 @@ function FeaturedSlide({ product }: FeaturedSlideProps) {
         </h2>
 
         {product.description && (
-          <p className="mt-4 line-clamp-3 text-sm text-zinc-300 sm:text-base lg:text-lg">
+          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-zinc-400 sm:text-base">
             {product.description}
           </p>
         )}
 
-        <p className="mt-6 text-3xl font-bold text-white lg:text-4xl">
+        <p className="mt-5 text-3xl font-bold text-emerald-400 lg:text-4xl">
           {formatPrice(product.price)}
         </p>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-6">
           <Button
             asChild
             size="lg"
-            className="bg-white text-zinc-900 hover:bg-zinc-100"
+            className="bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600"
           >
             <Link href={`/products/${product.slug}`}>
               Shop Now

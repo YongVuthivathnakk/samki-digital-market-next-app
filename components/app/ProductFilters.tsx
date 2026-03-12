@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { COLORS, MATERIALS, SORT_OPTIONS } from "@/lib/constants/filters";
+import { SKIN_TYPES, CONCERNS, SORT_OPTIONS } from "@/lib/constants/filters";
 import type { ALL_CATEGORIES_QUERYResult } from "@/sanity.types";
 
 interface ProductFiltersProps {
@@ -27,8 +27,8 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
 
   const currentSearch = searchParams.get("q") ?? "";
   const currentCategory = searchParams.get("category") ?? "";
-  const currentColor = searchParams.get("color") ?? "";
-  const currentMaterial = searchParams.get("material") ?? "";
+  const currentColor = searchParams.get("skinType") ?? "";
+  const currentMaterial = searchParams.get("concern") ?? "";
   const currentSort = searchParams.get("sort") ?? "name";
   const urlMinPrice = Number(searchParams.get("minPrice")) || 0;
   const urlMaxPrice = Number(searchParams.get("maxPrice")) || 5000;
@@ -121,13 +121,13 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
       <span
         className={`block text-sm font-medium ${
           isActive
-            ? "text-zinc-900 dark:text-zinc-100"
+            ? "text-emerald-900 dark:text-emerald-100"
             : "text-zinc-700 dark:text-zinc-300"
         }`}
       >
         {children}
         {isActive && (
-          <Badge className="ml-2 h-5 bg-amber-500 px-1.5 text-xs text-white hover:bg-amber-500">
+          <Badge className="ml-2 h-5 bg-emerald-500 px-1.5 text-xs text-white hover:bg-emerald-500">
             Active
           </Badge>
         )}
@@ -146,12 +146,12 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
   );
 
   return (
-    <div className="space-y-6 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
+    <div className="space-y-6 rounded-lg border border-emerald-200 bg-white p-6 dark:border-emerald-900 dark:bg-zinc-950">
       {/* Clear Filters - Show at top when active */}
       {hasActiveFilters && (
-        <div className="rounded-lg border-2 border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950">
+        <div className="rounded-lg border-2 border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-700 dark:bg-emerald-950">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-medium text-amber-800 dark:text-amber-200">
+            <span className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
               {activeFilterCount}{" "}
               {activeFilterCount === 1 ? "filter" : "filters"} applied
             </span>
@@ -159,7 +159,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <Button
             size="sm"
             onClick={handleClearFilters}
-            className="w-full bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-700"
+            className="w-full bg-emerald-500 text-white hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700"
           >
             <X className="mr-2 h-4 w-4" />
             Clear All Filters
@@ -179,7 +179,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
             defaultValue={currentSearch}
             className={`flex-1 ${
               isSearchActive
-                ? "border-amber-500 ring-1 ring-amber-500 dark:border-amber-400 dark:ring-amber-400"
+                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }`}
           />
@@ -203,7 +203,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <SelectTrigger
             className={
               isCategoryActive
-                ? "border-amber-500 ring-1 ring-amber-500 dark:border-amber-400 dark:ring-amber-400"
+                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }
           >
@@ -220,62 +220,62 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
         </Select>
       </div>
 
-      {/* Color */}
+      {/* Skin Type */}
       <div>
-        <FilterLabel isActive={isColorActive} filterKey="color">
-          Color
+        <FilterLabel isActive={isColorActive} filterKey="skinType">
+          Skin Type
         </FilterLabel>
         <Select
           value={currentColor || "all"}
           onValueChange={(value) =>
-            updateParams({ color: value === "all" ? null : value })
+            updateParams({ skinType: value === "all" ? null : value })
           }
         >
           <SelectTrigger
             className={
               isColorActive
-                ? "border-amber-500 ring-1 ring-amber-500 dark:border-amber-400 dark:ring-amber-400"
+                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }
           >
-            <SelectValue placeholder="All Colors" />
+            <SelectValue placeholder="All Skin Types" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Colors</SelectItem>
-            {COLORS.map((color) => (
-              <SelectItem key={color.value} value={color.value}>
-                {color.label}
+            <SelectItem value="all">All Skin Types</SelectItem>
+            {SKIN_TYPES.map((skinType) => (
+              <SelectItem key={skinType.value} value={skinType.value}>
+                {skinType.label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      {/* Material */}
+      {/* Concern */}
       <div>
-        <FilterLabel isActive={isMaterialActive} filterKey="material">
-          Material
+        <FilterLabel isActive={isMaterialActive} filterKey="concern">
+          Concern
         </FilterLabel>
         <Select
           value={currentMaterial || "all"}
           onValueChange={(value) =>
-            updateParams({ material: value === "all" ? null : value })
+            updateParams({ concern: value === "all" ? null : value })
           }
         >
           <SelectTrigger
             className={
               isMaterialActive
-                ? "border-amber-500 ring-1 ring-amber-500 dark:border-amber-400 dark:ring-amber-400"
+                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }
           >
-            <SelectValue placeholder="All Materials" />
+            <SelectValue placeholder="All Concerns" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Materials</SelectItem>
-            {MATERIALS.map((material) => (
-              <SelectItem key={material.value} value={material.value}>
-                {material.label}
+            <SelectItem value="all">All Concerns</SelectItem>
+            {CONCERNS.map((concern) => (
+              <SelectItem key={concern.value} value={concern.value}>
+                {concern.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -285,7 +285,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
       {/* Price Range */}
       <div>
         <FilterLabel isActive={isPriceActive} filterKey="price">
-          Price Range: £{priceRange[0]} - £{priceRange[1]}
+          Price Range: ${priceRange[0]} - ${priceRange[1]}
         </FilterLabel>
         <Slider
           min={0}
@@ -299,7 +299,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
               maxPrice: max < 5000 ? max : null,
             })
           }
-          className={`mt-4 ${isPriceActive ? "[&_[role=slider]]:border-amber-500 [&_[role=slider]]:ring-amber-500" : ""}`}
+          className={`mt-4 ${isPriceActive ? "[&_[role=slider]]:border-emerald-500 [&_[role=slider]]:ring-emerald-500" : ""}`}
         />
       </div>
 
@@ -312,7 +312,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
             onChange={(e) =>
               updateParams({ inStock: e.target.checked ? "true" : null })
             }
-            className="h-5 w-5 rounded border-zinc-300 text-amber-500 focus:ring-amber-500 dark:border-zinc-600 dark:bg-zinc-800"
+            className="h-5 w-5 rounded border-zinc-300 text-emerald-500 focus:ring-emerald-500 dark:border-zinc-600 dark:bg-zinc-800"
           />
           <span
             className={`text-sm font-medium ${
@@ -323,7 +323,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           >
             Show only in-stock
             {isInStockActive && (
-              <Badge className="ml-2 h-5 bg-amber-500 px-1.5 text-xs text-white hover:bg-amber-500">
+              <Badge className="ml-2 h-5 bg-emerald-500 px-1.5 text-xs text-white hover:bg-emerald-500">
                 Active
               </Badge>
             )}

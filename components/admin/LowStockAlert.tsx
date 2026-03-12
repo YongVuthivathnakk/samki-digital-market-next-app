@@ -85,11 +85,11 @@ function LowStockProductRowSkeleton() {
   );
 }
 
-function LowStockAlertContent() {
-  // Fetch products with low stock (stock <= 5)
+function LowStockAlertContent({ sellerId }: { sellerId: string }) {
+  // Fetch products with low stock (stock <= 5) for this seller
   const { data: lowStockProducts } = useDocuments({
     documentType: "product",
-    filter: "stock <= 5",
+    filter: `stock <= 5 && seller._ref == "${sellerId}"`,
     orderings: [{ field: "stock", direction: "asc" }],
     batchSize: 10,
   });
@@ -139,7 +139,7 @@ function LowStockAlertSkeleton() {
   );
 }
 
-export function LowStockAlert() {
+export function LowStockAlert({ sellerId }: { sellerId: string }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center gap-2 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
@@ -150,7 +150,7 @@ export function LowStockAlert() {
       </div>
       <div className="p-4">
         <Suspense fallback={<LowStockAlertSkeleton />}>
-          <LowStockAlertContent />
+          <LowStockAlertContent sellerId={sellerId} />
         </Suspense>
       </div>
     </div>

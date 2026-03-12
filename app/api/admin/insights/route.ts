@@ -7,6 +7,12 @@ import {
   PRODUCTS_INVENTORY_QUERY,
   UNFULFILLED_ORDERS_QUERY,
   REVENUE_BY_PERIOD_QUERY,
+  SELLER_ORDERS_LAST_7_DAYS_QUERY,
+  SELLER_ORDER_STATUS_DISTRIBUTION_QUERY,
+  SELLER_TOP_SELLING_PRODUCTS_QUERY,
+  SELLER_PRODUCTS_INVENTORY_QUERY,
+  SELLER_UNFULFILLED_ORDERS_QUERY,
+  SELLER_REVENUE_BY_PERIOD_QUERY,
 } from "@/lib/sanity/queries/stats";
 
 interface OrderItem {
@@ -64,12 +70,23 @@ interface RevenuePeriod {
   previousOrderCount: number;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const sellerId = searchParams.get("sellerId");
+
     // Calculate date ranges
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+
+    // Pick seller-scoped or global queries
+    const ordersQuery = sellerId ? SELLER_ORDERS_LAST_7_DAYS_QUERY : ORDERS_LAST_7_DAYS_QUERY;
+    const statusQuery = sellerId ? SELLER_ORDER_STATUS_DISTRIBUTION_QUERY : ORDER_STATUS_DISTRIBUTION_QUERY;
+    const salesQuery = sellerId ? SELLER_TOP_SELLING_PRODUCTS_QUERY : TOP_SELLING_PRODUCTS_QUERY;
+    const inventoryQuery = sellerId ? SELLER_PRODUCTS_INVENTORY_QUERY : PRODUCTS_INVENTORY_QUERY;
+    const unfulfilledQuery = sellerId ? SELLER_UNFULFILLED_ORDERS_QUERY : UNFULFILLED_ORDERS_QUERY;
+    const revenueQuery = sellerId ? SELLER_REVENUE_BY_PERIOD_QUERY : REVENUE_BY_PERIOD_QUERY;
 
     // Fetch all analytics data in parallel
     const [
@@ -80,16 +97,18 @@ export async function GET() {
       unfulfilledOrders,
       revenuePeriod,
     ] = await Promise.all([
-      client.fetch<Order[]>(ORDERS_LAST_7_DAYS_QUERY, {
+      client.fetch<Order[]>(ordersQuery, {
         startDate: sevenDaysAgo.toISOString(),
+        ...(sellerId && { sellerId }),
       }),
-      client.fetch<StatusDistribution>(ORDER_STATUS_DISTRIBUTION_QUERY),
-      client.fetch<ProductSale[]>(TOP_SELLING_PRODUCTS_QUERY),
-      client.fetch<Product[]>(PRODUCTS_INVENTORY_QUERY),
-      client.fetch<UnfulfilledOrder[]>(UNFULFILLED_ORDERS_QUERY),
-      client.fetch<RevenuePeriod>(REVENUE_BY_PERIOD_QUERY, {
+      client.fetch<StatusDistribution>(statusQuery, sellerId ? { sellerId } : {}),
+      client.fetch<ProductSale[]>(salesQuery, sellerId ? { sellerId } : {}),
+      client.fetch<Product[]>(inventoryQuery, sellerId ? { sellerId } : {}),
+      client.fetch<UnfulfilledOrder[]>(unfulfilledQuery, sellerId ? { sellerId } : {}),
+      client.fetch<RevenuePeriod>(revenueQuery, {
         currentStart: sevenDaysAgo.toISOString(),
         previousStart: fourteenDaysAgo.toISOString(),
+        ...(sellerId && { sellerId }),
       }),
     ]);
 

@@ -131,3 +131,103 @@ export const REVENUE_BY_PERIOD_QUERY = defineQuery(`{
     && !(_id in path("drafts.**"))
   ])
 }`);
+
+// ============================================
+// Seller-Scoped AI Insights Analytics Queries
+// ============================================
+
+const SELLER_ORDER_FILTER = `count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0`;
+
+export const SELLER_ORDERS_LAST_7_DAYS_QUERY = defineQuery(`*[
+  _type == "order"
+  && createdAt >= $startDate
+  && !(_id in path("drafts.**"))
+  && ${SELLER_ORDER_FILTER}
+] | order(createdAt desc) {
+  _id,
+  orderNumber,
+  total,
+  status,
+  createdAt,
+  "itemCount": count(items),
+  items[]{
+    quantity,
+    priceAtPurchase,
+    "productName": product->name,
+    "productId": product->_id
+  }
+}`);
+
+export const SELLER_ORDER_STATUS_DISTRIBUTION_QUERY = defineQuery(`{
+  "paid": count(*[_type == "order" && status == "paid" && !(_id in path("drafts.**")) && ${SELLER_ORDER_FILTER}]),
+  "shipped": count(*[_type == "order" && status == "shipped" && !(_id in path("drafts.**")) && ${SELLER_ORDER_FILTER}]),
+  "delivered": count(*[_type == "order" && status == "delivered" && !(_id in path("drafts.**")) && ${SELLER_ORDER_FILTER}]),
+  "cancelled": count(*[_type == "order" && status == "cancelled" && !(_id in path("drafts.**")) && ${SELLER_ORDER_FILTER}])
+}`);
+
+export const SELLER_TOP_SELLING_PRODUCTS_QUERY = defineQuery(`*[
+  _type == "order"
+  && status in ["paid", "shipped", "delivered"]
+  && !(_id in path("drafts.**"))
+  && ${SELLER_ORDER_FILTER}
+] {
+  items[]{
+    "productId": product->_id,
+    "productName": product->name,
+    "productPrice": product->price,
+    quantity
+  }
+}.items[]`);
+
+export const SELLER_PRODUCTS_INVENTORY_QUERY = defineQuery(`*[_type == "product" && seller._ref == $sellerId] {
+  _id,
+  name,
+  price,
+  stock,
+  "category": category->title
+}`);
+
+export const SELLER_UNFULFILLED_ORDERS_QUERY = defineQuery(`*[
+  _type == "order"
+  && status == "paid"
+  && !(_id in path("drafts.**"))
+  && ${SELLER_ORDER_FILTER}
+] | order(createdAt asc) {
+  _id,
+  orderNumber,
+  total,
+  createdAt,
+  email,
+  "itemCount": count(items)
+}`);
+
+export const SELLER_REVENUE_BY_PERIOD_QUERY = defineQuery(`{
+  "currentPeriod": math::sum(*[
+    _type == "order"
+    && status in ["paid", "shipped", "delivered"]
+    && createdAt >= $currentStart
+    && !(_id in path("drafts.**"))
+    && ${SELLER_ORDER_FILTER}
+  ].total),
+  "previousPeriod": math::sum(*[
+    _type == "order"
+    && status in ["paid", "shipped", "delivered"]
+    && createdAt >= $previousStart
+    && createdAt < $currentStart
+    && !(_id in path("drafts.**"))
+    && ${SELLER_ORDER_FILTER}
+  ].total),
+  "currentOrderCount": count(*[
+    _type == "order"
+    && createdAt >= $currentStart
+    && !(_id in path("drafts.**"))
+    && ${SELLER_ORDER_FILTER}
+  ]),
+  "previousOrderCount": count(*[
+    _type == "order"
+    && createdAt >= $previousStart
+    && createdAt < $currentStart
+    && !(_id in path("drafts.**"))
+    && ${SELLER_ORDER_FILTER}
+  ])
+}`);

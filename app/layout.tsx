@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "E-Commerce AI App",
-  description: "E-Commerce AI App",
+  title: "Samki Digital Market",
+  description: "Premium skincare marketplace — discover products from trusted sellers",
 };
 
 export default function RootLayout({

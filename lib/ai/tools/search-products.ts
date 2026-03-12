@@ -4,7 +4,7 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { AI_SEARCH_PRODUCTS_QUERY } from "@/lib/sanity/queries/products";
 import { formatPrice } from "@/lib/utils";
 import { getStockStatus, getStockMessage } from "@/lib/constants/stock";
-import { MATERIAL_VALUES, COLOR_VALUES } from "@/lib/constants/filters";
+import { SKIN_TYPE_VALUES, CONCERN_VALUES } from "@/lib/constants/filters";
 import type { AI_SEARCH_PRODUCTS_QUERYResult } from "@/sanity.types";
 import type { SearchProduct } from "@/lib/ai/types";
 
@@ -14,47 +14,47 @@ const productSearchSchema = z.object({
     .optional()
     .default("")
     .describe(
-      "Search term to find products by name, description, or category (e.g., 'oak table', 'leather sofa', 'dining')"
+      "Search term to find products by name, description, or category (e.g., 'vitamin c serum', 'moisturizer', 'sunscreen')"
     ),
   category: z
     .string()
     .optional()
     .default("")
     .describe(
-      "Filter by category slug (e.g., 'sofas', 'tables', 'chairs', 'storage')"
+      "Filter by category slug (e.g., 'cleansers', 'moisturizers', 'serums', 'sunscreens')"
     ),
-  material: z
-    .enum(["", ...MATERIAL_VALUES])
+  skinType: z
+    .enum(["", ...SKIN_TYPE_VALUES])
     .optional()
     .default("")
-    .describe("Filter by material type"),
-  color: z
-    .enum(["", ...COLOR_VALUES])
+    .describe("Filter by skin type"),
+  concern: z
+    .enum(["", ...CONCERN_VALUES])
     .optional()
     .default("")
-    .describe("Filter by color"),
+    .describe("Filter by skin concern"),
   minPrice: z
     .number()
     .optional()
     .default(0)
-    .describe("Minimum price in GBP (e.g., 100)"),
+    .describe("Minimum price in USD (e.g., 10)"),
   maxPrice: z
     .number()
     .optional()
     .default(0)
-    .describe("Maximum price in GBP (e.g., 500). Use 0 for no maximum."),
+    .describe("Maximum price in USD (e.g., 50). Use 0 for no maximum."),
 });
 
 export const searchProductsTool = tool({
   description:
-    "Search for products in the furniture store. Can search by name, description, or category, and filter by material, color, and price range. Returns product details including stock availability.",
+    "Search for skincare products on Samki Digital Market. Can search by name, description, or category, and filter by skin type, concern, and price range. Returns product details including stock availability.",
   inputSchema: productSearchSchema,
-  execute: async ({ query, category, material, color, minPrice, maxPrice }) => {
+  execute: async ({ query, category, skinType, concern, minPrice, maxPrice }) => {
     console.log("[SearchProducts] Query received:", {
       query,
       category,
-      material,
-      color,
+      skinType,
+      concern,
       minPrice,
       maxPrice,
     });
@@ -65,8 +65,8 @@ export const searchProductsTool = tool({
         params: {
           searchQuery: query || "",
           categorySlug: category || "",
-          material: material || "",
-          color: color || "",
+          skinType: skinType || "",
+          concern: concern || "",
           minPrice: minPrice || 0,
           maxPrice: maxPrice || 0,
         },
@@ -83,8 +83,8 @@ export const searchProductsTool = tool({
           filters: {
             query,
             category,
-            material,
-            color,
+            skinType,
+            concern,
             minPrice,
             maxPrice,
           },
@@ -103,14 +103,15 @@ export const searchProductsTool = tool({
         priceFormatted: product.price ? formatPrice(product.price) : null,
         category: product.category?.title ?? null,
         categorySlug: product.category?.slug ?? null,
-        material: product.material ?? null,
-        color: product.color ?? null,
-        dimensions: product.dimensions ?? null,
+        skinType: product.skinType ?? null,
+        concern: product.concern ?? null,
+        volume: product.volume ?? null,
+        ingredients: product.ingredients ?? null,
+        seller: product.seller?.storeName ?? null,
         stockCount: product.stock ?? 0,
         stockStatus: getStockStatus(product.stock),
         stockMessage: getStockMessage(product.stock),
         featured: product.featured ?? false,
-        assemblyRequired: product.assemblyRequired ?? false,
         imageUrl: product.image?.asset?.url ?? null,
         productUrl: product.slug ? `/products/${product.slug}` : null,
       }));
@@ -123,8 +124,8 @@ export const searchProductsTool = tool({
         filters: {
           query,
           category,
-          material,
-          color,
+          skinType,
+          concern,
           minPrice,
           maxPrice,
         },
@@ -139,8 +140,8 @@ export const searchProductsTool = tool({
         filters: {
           query,
           category,
-          material,
-          color,
+          skinType,
+          concern,
           minPrice,
           maxPrice,
         },

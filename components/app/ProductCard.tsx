@@ -33,7 +33,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasMultipleImages = images.length > 1;
 
   return (
-    <Card className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 shadow-sm ring-1 ring-zinc-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10 dark:hover:shadow-zinc-950/50">
+    <Card className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 shadow-sm ring-1 ring-zinc-200/80 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:ring-emerald-200/60 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-emerald-800/40 dark:hover:shadow-zinc-950/50">
       <Link href={`/products/${product.slug}`} className="block">
         <div
           className={cn(
@@ -121,8 +121,13 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
         </Link>
+        {product.seller?.storeName && (
+          <p className="text-xs text-zinc-400 dark:text-zinc-500">
+            by {product.seller.storeName}
+          </p>
+        )}
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
+          <p className="text-lg font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
             {formatPrice(product.price)}
           </p>
           <StockBadge productId={product._id} stock={stock} />

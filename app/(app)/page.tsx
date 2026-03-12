@@ -10,15 +10,19 @@ import {
 import { ALL_CATEGORIES_QUERY } from "@/lib/sanity/queries/categories";
 import { ProductSection } from "@/components/app/ProductSection";
 import { CategoryTiles } from "@/components/app/CategoryTiles";
-import { FeaturedCarousel } from "@/components/app/FeaturedCarousel";
 import { FeaturedCarouselSkeleton } from "@/components/app/FeaturedCarouselSkeleton";
+import { HeroSection } from "@/components/app/HeroSection";
+import { FeaturedSection } from "@/components/app/FeaturedSection";
+import { CategoryShowcase } from "@/components/app/CategoryShowcase";
+import { WhyChooseUs } from "@/components/app/WhyChooseUs";
+import { TestimonialsSection } from "@/components/app/TestimonialsSection";
 
 interface PageProps {
   searchParams: Promise<{
     q?: string;
     category?: string;
-    color?: string;
-    material?: string;
+    skinType?: string;
+    concern?: string;
     minPrice?: string;
     maxPrice?: string;
     sort?: string;
@@ -31,14 +35,40 @@ export default async function HomePage({ searchParams }: PageProps) {
 
   const searchQuery = params.q ?? "";
   const categorySlug = params.category ?? "";
-  const color = params.color ?? "";
-  const material = params.material ?? "";
+  const skinType = params.skinType ?? "";
+  const concern = params.concern ?? "";
   const minPrice = Number(params.minPrice) || 0;
   const maxPrice = Number(params.maxPrice) || 0;
   const sort = params.sort ?? "name";
   const inStock = params.inStock === "true";
 
-  // Select query based on sort parameter
+  // Determine if the user is browsing (has filters/search active)
+  const isBrowsing =
+    searchQuery || categorySlug || skinType || concern || minPrice || maxPrice || inStock;
+
+  // Fetch categories and featured products (needed for both views)
+  const { data: categories } = await sanityFetch({
+    query: ALL_CATEGORIES_QUERY,
+  });
+
+  const { data: featuredProducts } = await sanityFetch({
+    query: FEATURED_PRODUCTS_QUERY,
+  });
+
+  // Landing page: show when no params are active
+  if (!isBrowsing) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-zinc-950">
+        <HeroSection />
+        <FeaturedSection products={featuredProducts} />
+        <CategoryShowcase categories={categories} />
+        <WhyChooseUs />
+        <TestimonialsSection />
+      </div>
+    );
+  }
+
+  // Shop view: show when user is searching or filtering
   const getQuery = () => {
     // If searching and sort is relevance, use relevance query
     if (searchQuery && sort === "relevance") {
@@ -63,33 +93,16 @@ export default async function HomePage({ searchParams }: PageProps) {
     params: {
       searchQuery,
       categorySlug,
-      color,
-      material,
+      skinType,
+      concern,
       minPrice,
       maxPrice,
       inStock,
     },
   });
 
-  // Fetch categories for filter sidebar
-  const { data: categories } = await sanityFetch({
-    query: ALL_CATEGORIES_QUERY,
-  });
-
-  // Fetch featured products for carousel
-  const { data: featuredProducts } = await sanityFetch({
-    query: FEATURED_PRODUCTS_QUERY,
-  });
-
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
-      {/* Featured Products Carousel */}
-      {featuredProducts.length > 0 && (
-        <Suspense fallback={<FeaturedCarouselSkeleton />}>
-          <FeaturedCarousel products={featuredProducts} />
-        </Suspense>
-      )}
-
       {/* Page Banner */}
       <div className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
@@ -97,7 +110,7 @@ export default async function HomePage({ searchParams }: PageProps) {
             Shop {categorySlug ? categorySlug : "All Products"}
           </h1>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Premium furniture for your home
+            Premium skincare from trusted sellers
           </p>
         </div>
 

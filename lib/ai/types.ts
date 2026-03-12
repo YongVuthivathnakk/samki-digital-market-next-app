@@ -11,14 +11,15 @@ export interface SearchProduct {
   priceFormatted: string | null;
   category: string | null;
   categorySlug: string | null;
-  material: string | null;
-  color: string | null;
-  dimensions: string | null;
+  skinType: string | null;
+  concern: string | null;
+  volume: string | null;
+  ingredients: string | null;
+  seller: string | null;
   stockCount: number;
   stockStatus: "in_stock" | "low_stock" | "out_of_stock" | "unknown";
   stockMessage: string;
   featured: boolean;
-  assemblyRequired: boolean;
   imageUrl: string | null;
   productUrl: string | null;
 }
@@ -32,8 +33,8 @@ export interface SearchProductsResult {
   filters: {
     query: string;
     category: string;
-    material: string;
-    color: string;
+    skinType: string;
+    concern: string;
     minPrice: number;
     maxPrice: number;
   };

@@ -18,7 +18,7 @@ export function AskAISimilarButton({ productName }: AskAISimilarButtonProps) {
   return (
     <Button
       onClick={handleClick}
-      className="w-full gap-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg hover:from-amber-600 hover:to-orange-700 hover:shadow-xl dark:from-amber-600 dark:to-orange-700 dark:hover:from-amber-700 dark:hover:to-orange-800"
+      className="w-full gap-2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg hover:from-emerald-600 hover:to-teal-700 hover:shadow-xl dark:from-emerald-600 dark:to-teal-700 dark:hover:from-emerald-700 dark:hover:to-teal-800"
     >
       <Sparkles className="h-4 w-4" />
       Ask AI for similar products

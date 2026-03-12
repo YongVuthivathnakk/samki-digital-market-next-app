@@ -10,6 +10,7 @@ import {
 } from "@sanity/sdk-react";
 import { Plus, Package, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSellerId } from "@/lib/hooks/useSellerContext";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody } from "@/components/ui/table";
 import {
@@ -117,7 +118,14 @@ function InventoryContent() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [isPending, startTransition] = useTransition();
-  const { filter, isSearching } = useProductSearchFilter(searchQuery);
+  const sellerId = useSellerId();
+  const { filter: searchFilter, isSearching } = useProductSearchFilter(searchQuery);
+
+  // Combine seller filter with search filter
+  const sellerFilter = `seller._ref == "${sellerId}"`;
+  const filter = searchFilter
+    ? `${sellerFilter} && (${searchFilter})`
+    : sellerFilter;
   const apply = useApplyDocumentActions();
 
   const handleCreateProduct = () => {
@@ -136,10 +144,10 @@ function InventoryContent() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 sm:text-3xl">
-            Inventory
+          <h1 className="text-2xl font-bold text-emerald-900 dark:text-emerald-100 sm:text-3xl">
+            My Products
           </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 sm:text-base">
+          <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-400 sm:text-base">
             Manage your product stock and pricing
           </p>
         </div>

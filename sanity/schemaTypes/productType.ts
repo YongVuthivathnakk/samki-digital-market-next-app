@@ -1,6 +1,6 @@
 import { PackageIcon } from "@sanity/icons";
 import { defineField, defineType } from "sanity";
-import { MATERIALS_SANITY_LIST, COLORS_SANITY_LIST } from "@/lib/constants/filters";
+import { SKIN_TYPES_SANITY_LIST, CONCERNS_SANITY_LIST } from "@/lib/constants/filters";
 
 export const productType = defineType({
   name: "product",
@@ -42,11 +42,19 @@ export const productType = defineType({
       name: "price",
       type: "number",
       group: "details",
-      description: "Price in GBP (e.g., 599.99)",
+      description: "Price in USD (e.g., 29.99)",
       validation: (rule) => [
         rule.required().error("Price is required"),
         rule.positive().error("Price must be a positive number"),
       ],
+    }),
+    defineField({
+      name: "seller",
+      type: "reference",
+      to: [{ type: "seller" }],
+      group: "details",
+      description: "The seller who owns this product",
+      validation: (rule) => [rule.required().error("Seller is required")],
     }),
     defineField({
       name: "category",
@@ -56,28 +64,35 @@ export const productType = defineType({
       validation: (rule) => [rule.required().error("Category is required")],
     }),
     defineField({
-      name: "material",
+      name: "skinType",
       type: "string",
       group: "details",
       options: {
-        list: MATERIALS_SANITY_LIST,
+        list: SKIN_TYPES_SANITY_LIST,
         layout: "radio",
       },
     }),
     defineField({
-      name: "color",
+      name: "concern",
       type: "string",
       group: "details",
       options: {
-        list: COLORS_SANITY_LIST,
+        list: CONCERNS_SANITY_LIST,
         layout: "radio",
       },
     }),
     defineField({
-      name: "dimensions",
+      name: "volume",
       type: "string",
       group: "details",
-      description: 'e.g., "120cm x 80cm x 75cm"',
+      description: 'e.g., "50ml", "100ml", "200ml"',
+    }),
+    defineField({
+      name: "ingredients",
+      type: "text",
+      group: "details",
+      rows: 3,
+      description: "Key ingredients list",
     }),
     defineField({
       name: "images",
@@ -113,13 +128,6 @@ export const productType = defineType({
       initialValue: false,
       description: "Show on homepage and promotions",
     }),
-    defineField({
-      name: "assemblyRequired",
-      type: "boolean",
-      group: "inventory",
-      initialValue: false,
-      description: "Does this product require assembly?",
-    }),
   ],
   preview: {
     select: {
@@ -127,11 +135,12 @@ export const productType = defineType({
       subtitle: "category.title",
       media: "images.0",
       price: "price",
+      seller: "seller.storeName",
     },
-    prepare({ title, subtitle, media, price }) {
+    prepare({ title, subtitle, media, price, seller }) {
       return {
         title,
-        subtitle: `${subtitle ? subtitle + " • " : ""}£${price ?? 0}`,
+        subtitle: `${seller ? seller + " • " : ""}${subtitle ? subtitle + " • " : ""}$${price ?? 0}`,
         media,
       };
     },

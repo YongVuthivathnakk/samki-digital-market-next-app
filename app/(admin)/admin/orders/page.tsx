@@ -14,26 +14,31 @@ import {
   useOrderSearchFilter,
   OrderTableHeader,
 } from "@/components/admin";
+import { useSellerId } from "@/lib/hooks/useSellerContext";
 import { ORDER_STATUS_TABS } from "@/lib/constants/orderStatus";
 
 interface OrderListContentProps {
   statusFilter: string;
   searchFilter?: string;
+  sellerId: string;
 }
 
 function OrderListContent({
   statusFilter,
   searchFilter,
+  sellerId,
 }: OrderListContentProps) {
-  // Combine status and search filters
-  const filters: string[] = [];
+  // Combine seller, status, and search filters
+  const filters: string[] = [
+    `count(items[product._ref in *[_type=="product" && seller._ref=="${sellerId}"]._id]) > 0`,
+  ];
   if (statusFilter !== "all") {
     filters.push(`status == "${statusFilter}"`);
   }
   if (searchFilter) {
     filters.push(`(${searchFilter})`);
   }
-  const filter = filters.length > 0 ? filters.join(" && ") : undefined;
+  const filter = filters.join(" && ");
 
   const {
     data: orders,
@@ -109,6 +114,7 @@ function OrderListSkeleton() {
 export default function OrdersPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const sellerId = useSellerId();
   const { filter: searchFilter, isSearching } =
     useOrderSearchFilter(searchQuery);
 
@@ -160,6 +166,7 @@ export default function OrdersPage() {
           <OrderListContent
             statusFilter={statusFilter}
             searchFilter={searchFilter}
+            sellerId={sellerId}
           />
         </Suspense>
       )}

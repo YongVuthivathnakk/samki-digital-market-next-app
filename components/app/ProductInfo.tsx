@@ -56,35 +56,43 @@ export function ProductInfo({ product }: ProductInfoProps) {
 
       {/* Metadata */}
       <div className="mt-6 space-y-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        {product.material && (
+        {product.skinType && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Material</span>
+            <span className="text-zinc-500 dark:text-zinc-400">Skin Type</span>
             <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
-              {product.material}
+              {product.skinType}
             </span>
           </div>
         )}
-        {product.color && (
+        {product.concern && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Color</span>
+            <span className="text-zinc-500 dark:text-zinc-400">Concern</span>
             <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
-              {product.color}
+              {product.concern}
             </span>
           </div>
         )}
-        {product.dimensions && (
+        {product.volume && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Dimensions</span>
+            <span className="text-zinc-500 dark:text-zinc-400">Volume</span>
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {product.dimensions}
+              {product.volume}
             </span>
           </div>
         )}
-        {product.assemblyRequired !== null && (
-          <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Assembly</span>
+        {product.ingredients && (
+          <div className="flex flex-col gap-1 text-sm">
+            <span className="text-zinc-500 dark:text-zinc-400">Key Ingredients</span>
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {product.assemblyRequired ? "Required" : "Not required"}
+              {product.ingredients}
+            </span>
+          </div>
+        )}
+        {product.seller && (
+          <div className="flex justify-between text-sm">
+            <span className="text-zinc-500 dark:text-zinc-400">Sold by</span>
+            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+              {product.seller.storeName}
             </span>
           </div>
         )}

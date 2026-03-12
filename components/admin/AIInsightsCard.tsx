@@ -100,7 +100,7 @@ function TrendIcon({ trend }: { trend: "up" | "down" | "stable" }) {
   return <Minus className="h-4 w-4 text-zinc-400" />;
 }
 
-export function AIInsightsCard() {
+export function AIInsightsCard({ sellerId }: { sellerId: string }) {
   const [data, setData] = useState<InsightsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +116,7 @@ export function AIInsightsCard() {
       }
       setError(null);
 
-      const response = await fetch("/api/admin/insights");
+      const response = await fetch(`/api/admin/insights?sellerId=${encodeURIComponent(sellerId)}`);
       const result = await response.json();
 
       if (!result.success) {

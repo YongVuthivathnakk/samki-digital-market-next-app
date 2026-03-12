@@ -79,9 +79,10 @@ function OrderRowSkeleton() {
   );
 }
 
-function RecentOrdersContent() {
+function RecentOrdersContent({ sellerId }: { sellerId: string }) {
   const { data: orders } = useDocuments({
     documentType: "order",
+    filter: `count(items[product._ref in *[_type=="product" && seller._ref=="${sellerId}"]._id]) > 0`,
     orderings: [{ field: "_createdAt", direction: "desc" }],
     batchSize: 5,
   });
@@ -120,7 +121,7 @@ function RecentOrdersSkeleton() {
   );
 }
 
-export function RecentOrders() {
+export function RecentOrders({ sellerId }: { sellerId: string }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
@@ -136,7 +137,7 @@ export function RecentOrders() {
       </div>
       <div className="p-4">
         <Suspense fallback={<RecentOrdersSkeleton />}>
-          <RecentOrdersContent />
+          <RecentOrdersContent sellerId={sellerId} />
         </Suspense>
       </div>
     </div>

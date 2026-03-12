@@ -10,6 +10,9 @@ function SanityAppProvider({ children }: { children: React.ReactNode }) {
         {
           projectId,
           dataset,
+          auth: {
+            token: process.env.NEXT_PUBLIC_SANITY_API_WRITE_TOKEN,
+          },
         },
       ]}
       // We handle the loading state in the Providers component by showing a loading indicator via the dynamic import

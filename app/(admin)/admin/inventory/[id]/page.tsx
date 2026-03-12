@@ -28,21 +28,25 @@ import {
   DeleteButton,
 } from "@/components/admin";
 
-const MATERIALS = [
-  { value: "wood", label: "Wood" },
-  { value: "metal", label: "Metal" },
-  { value: "fabric", label: "Fabric" },
-  { value: "leather", label: "Leather" },
-  { value: "glass", label: "Glass" },
+const SKIN_TYPES = [
+  { value: "oily", label: "Oily" },
+  { value: "dry", label: "Dry" },
+  { value: "combination", label: "Combination" },
+  { value: "sensitive", label: "Sensitive" },
+  { value: "normal", label: "Normal" },
+  { value: "all", label: "All Skin Types" },
 ];
 
-const COLORS = [
-  { value: "black", label: "Black" },
-  { value: "white", label: "White" },
-  { value: "oak", label: "Oak" },
-  { value: "walnut", label: "Walnut" },
-  { value: "grey", label: "Grey" },
-  { value: "natural", label: "Natural" },
+const CONCERNS = [
+  { value: "acne", label: "Acne" },
+  { value: "aging", label: "Aging" },
+  { value: "dark-spots", label: "Dark Spots" },
+  { value: "dryness", label: "Dryness" },
+  { value: "dullness", label: "Dullness" },
+  { value: "pores", label: "Pores" },
+  { value: "redness", label: "Redness" },
+  { value: "sun-protection", label: "Sun Protection" },
+  { value: "hydration", label: "Hydration" },
 ];
 
 // Field editor components
@@ -120,22 +124,22 @@ function StockEditor(handle: DocumentHandle) {
   );
 }
 
-function MaterialEditor(handle: DocumentHandle) {
-  const { data: material } = useDocument({ ...handle, path: "material" });
-  const editMaterial = useEditDocument({ ...handle, path: "material" });
+function SkinTypeEditor(handle: DocumentHandle) {
+  const { data: skinType } = useDocument({ ...handle, path: "skinType" });
+  const editSkinType = useEditDocument({ ...handle, path: "skinType" });
 
   return (
     <Select
-      value={(material as string) ?? ""}
-      onValueChange={(value) => editMaterial(value)}
+      value={(skinType as string) ?? ""}
+      onValueChange={(value) => editSkinType(value)}
     >
       <SelectTrigger>
-        <SelectValue placeholder="Select material" />
+        <SelectValue placeholder="Select skin type" />
       </SelectTrigger>
       <SelectContent>
-        {MATERIALS.map((m) => (
-          <SelectItem key={m.value} value={m.value}>
-            {m.label}
+        {SKIN_TYPES.map((s) => (
+          <SelectItem key={s.value} value={s.value}>
+            {s.label}
           </SelectItem>
         ))}
       </SelectContent>
@@ -143,20 +147,20 @@ function MaterialEditor(handle: DocumentHandle) {
   );
 }
 
-function ColorEditor(handle: DocumentHandle) {
-  const { data: color } = useDocument({ ...handle, path: "color" });
-  const editColor = useEditDocument({ ...handle, path: "color" });
+function ConcernEditor(handle: DocumentHandle) {
+  const { data: concern } = useDocument({ ...handle, path: "concern" });
+  const editConcern = useEditDocument({ ...handle, path: "concern" });
 
   return (
     <Select
-      value={(color as string) ?? ""}
-      onValueChange={(value) => editColor(value)}
+      value={(concern as string) ?? ""}
+      onValueChange={(value) => editConcern(value)}
     >
       <SelectTrigger>
-        <SelectValue placeholder="Select color" />
+        <SelectValue placeholder="Select concern" />
       </SelectTrigger>
       <SelectContent>
-        {COLORS.map((c) => (
+        {CONCERNS.map((c) => (
           <SelectItem key={c.value} value={c.value}>
             {c.label}
           </SelectItem>
@@ -166,15 +170,29 @@ function ColorEditor(handle: DocumentHandle) {
   );
 }
 
-function DimensionsEditor(handle: DocumentHandle) {
-  const { data: dimensions } = useDocument({ ...handle, path: "dimensions" });
-  const editDimensions = useEditDocument({ ...handle, path: "dimensions" });
+function VolumeEditor(handle: DocumentHandle) {
+  const { data: volume } = useDocument({ ...handle, path: "volume" });
+  const editVolume = useEditDocument({ ...handle, path: "volume" });
 
   return (
     <Input
-      value={(dimensions as string) ?? ""}
-      onChange={(e) => editDimensions(e.target.value)}
-      placeholder='e.g., "120cm x 80cm x 75cm"'
+      value={(volume as string) ?? ""}
+      onChange={(e) => editVolume(e.target.value)}
+      placeholder='e.g., "50ml", "100ml"'
+    />
+  );
+}
+
+function IngredientsEditor(handle: DocumentHandle) {
+  const { data: ingredients } = useDocument({ ...handle, path: "ingredients" });
+  const editIngredients = useEditDocument({ ...handle, path: "ingredients" });
+
+  return (
+    <Textarea
+      value={(ingredients as string) ?? ""}
+      onChange={(e) => editIngredients(e.target.value)}
+      placeholder="Key ingredients, e.g., Hyaluronic Acid, Niacinamide, Vitamin C"
+      rows={3}
     />
   );
 }
@@ -191,23 +209,7 @@ function FeaturedEditor(handle: DocumentHandle) {
   );
 }
 
-function AssemblyEditor(handle: DocumentHandle) {
-  const { data: assemblyRequired } = useDocument({
-    ...handle,
-    path: "assemblyRequired",
-  });
-  const editAssembly = useEditDocument({
-    ...handle,
-    path: "assemblyRequired",
-  });
 
-  return (
-    <Switch
-      checked={(assemblyRequired as boolean) ?? false}
-      onCheckedChange={(checked: boolean) => editAssembly(checked)}
-    />
-  );
-}
 
 interface ProductSlugProjection {
   slug: {
@@ -300,7 +302,7 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="price">Price (£)</Label>
+                <Label htmlFor="price">Price ($)</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <PriceEditor {...handle} />
                 </Suspense>
@@ -321,21 +323,27 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Material</Label>
+                <Label>Skin Type</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
-                  <MaterialEditor {...handle} />
+                  <SkinTypeEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label>Color</Label>
+                <Label>Concern</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
-                  <ColorEditor {...handle} />
+                  <ConcernEditor {...handle} />
+                </Suspense>
+              </div>
+              <div className="space-y-2">
+                <Label>Volume</Label>
+                <Suspense fallback={<Skeleton className="h-10" />}>
+                  <VolumeEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Dimensions</Label>
+                <Label>Ingredients</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
-                  <DimensionsEditor {...handle} />
+                  <IngredientsEditor {...handle} />
                 </Suspense>
               </div>
             </div>
@@ -360,19 +368,7 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
                   <FeaturedEditor {...handle} />
                 </Suspense>
               </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    Assembly Required
-                  </p>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Customer will need to assemble
-                  </p>
-                </div>
-                <Suspense fallback={<Skeleton className="h-6 w-11" />}>
-                  <AssemblyEditor {...handle} />
-                </Suspense>
-              </div>
+
             </div>
           </div>
         </div>

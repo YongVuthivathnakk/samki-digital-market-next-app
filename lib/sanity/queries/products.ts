@@ -9,8 +9,8 @@ import { LOW_STOCK_THRESHOLD } from "@/lib/constants/stock";
 const PRODUCT_FILTER_CONDITIONS = `
   _type == "product"
   && ($categorySlug == "" || category->slug.current == $categorySlug)
-  && ($color == "" || color == $color)
-  && ($material == "" || material == $material)
+  && ($skinType == "" || skinType == $skinType)
+  && ($concern == "" || concern == $concern)
   && ($minPrice == 0 || price >= $minPrice)
   && ($maxPrice == 0 || price <= $maxPrice)
   && ($searchQuery == "" || name match $searchQuery + "*" || description match $searchQuery + "*")
@@ -35,8 +35,13 @@ const FILTERED_PRODUCT_PROJECTION = `{
     title,
     "slug": slug.current
   },
-  material,
-  color,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current
+  },
+  skinType,
+  concern,
   stock
 }`;
 
@@ -75,12 +80,17 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`*[
     title,
     "slug": slug.current
   },
-  material,
-  color,
-  dimensions,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current
+  },
+  skinType,
+  concern,
+  volume,
+  ingredients,
   stock,
-  featured,
-  assemblyRequired
+  featured
 }`);
 
 /**
@@ -135,8 +145,13 @@ export const PRODUCTS_BY_CATEGORY_QUERY = defineQuery(`*[
     title,
     "slug": slug.current
   },
-  material,
-  color,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current
+  },
+  skinType,
+  concern,
   stock
 }`);
 
@@ -166,12 +181,17 @@ export const PRODUCT_BY_SLUG_QUERY = defineQuery(`*[
     title,
     "slug": slug.current
   },
-  material,
-  color,
-  dimensions,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current
+  },
+  skinType,
+  concern,
+  volume,
+  ingredients,
   stock,
-  featured,
-  assemblyRequired
+  featured
 }`);
 
 // ============================================
@@ -211,8 +231,13 @@ export const SEARCH_PRODUCTS_QUERY = defineQuery(`*[
     title,
     "slug": slug.current
   },
-  material,
-  color,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current
+  },
+  skinType,
+  concern,
   stock
 }`);
 
@@ -327,8 +352,8 @@ export const AI_SEARCH_PRODUCTS_QUERY = defineQuery(`*[
     || category->title match $searchQuery + "*"
   )
   && ($categorySlug == "" || category->slug.current == $categorySlug)
-  && ($material == "" || material == $material)
-  && ($color == "" || color == $color)
+  && ($skinType == "" || skinType == $skinType)
+  && ($concern == "" || concern == $concern)
   && ($minPrice == 0 || price >= $minPrice)
   && ($maxPrice == 0 || price <= $maxPrice)
 ] | order(name asc) [0...20] {
@@ -348,10 +373,15 @@ export const AI_SEARCH_PRODUCTS_QUERY = defineQuery(`*[
     title,
     "slug": slug.current
   },
-  material,
-  color,
-  dimensions,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current
+  },
+  skinType,
+  concern,
+  volume,
+  ingredients,
   stock,
-  featured,
-  assemblyRequired
+  featured
 }`);
