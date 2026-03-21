@@ -28,13 +28,13 @@ const footerLinks = {
 
 export default function Footer() {
   return (
-    <footer id="contact" className="border-t border-zinc-200 bg-white dark:bg-zinc-900 dark:bg-blackdark:border-zinc-800 dark:bg-zinc-950">
+    <footer id="contact" className="border-t border-zinc-200 bg-white dark:bg-zinc-950 dark:border-zinc-800">
       {/* Newsletter */}
       <div className="border-b border-zinc-100 dark:border-zinc-800">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
             <div>
-              <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100dark:text-zinc-100">
+              <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                 Stay in the glow
               </h3>
               <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -67,7 +67,7 @@ export default function Footer() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 dark:bg-emerald-700">
                 <Leaf className="h-4 w-4 text-white" />
               </div>
-              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100dark:text-zinc-100">Samki</span>
+              <span className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Samki</span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
               Your trusted marketplace for premium skincare products from verified sellers around the world.
@@ -76,7 +76,7 @@ export default function Footer() {
 
           {/* Shop */}
           <div>
-            <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100dark:text-zinc-100">Shop</h4>
+            <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Shop</h4>
             <ul className="mt-3 space-y-2">
               {footerLinks.shop.map((link) => (
                 <li key={link.label}>
@@ -90,7 +90,7 @@ export default function Footer() {
 
           {/* Customer Service */}
           <div>
-            <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100dark:text-zinc-100">Account</h4>
+            <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Account</h4>
             <ul className="mt-3 space-y-2">
               {footerLinks.customer.map((link) => (
                 <li key={link.label}>
@@ -104,7 +104,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100dark:text-zinc-100">Company</h4>
+            <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Company</h4>
             <ul className="mt-3 space-y-2">
               {footerLinks.company.map((link) => (
                 <li key={link.label}>

@@ -63,7 +63,7 @@ export default function Navbar() {
     <>
       <nav
         className={`sticky top-0 z-50 w-full transition-all duration-300 border-b border-emerald-100 dark:border-emerald-900/50 ${
-          scrolled ? 'bg-white dark:bg-zinc-90090 shadow-sm backdrop-blur-md dark:bg-zinc-950/90' : 'bg-white dark:bg-zinc-900dark:bg-zinc-950'
+          scrolled ? 'bg-white dark:bg-zinc-900 shadow-sm backdrop-blur-md dark:bg-zinc-950/90' : 'bg-white dark:bg-zinc-950'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -72,7 +72,7 @@ export default function Navbar() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600">
               <Leaf className="h-4 w-4 text-white" />
             </div>
-            <span className="hidden text-lg font-bold text-zinc-900 dark:text-zinc-100dark:text-zinc-100 sm:block">
+            <span className="hidden text-lg font-bold text-zinc-900 dark:text-zinc-100 sm:block">
               Samki
             </span>
           </Link>
