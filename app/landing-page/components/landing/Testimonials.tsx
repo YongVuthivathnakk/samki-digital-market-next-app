@@ -51,7 +51,7 @@ export default function Testimonials() {
   }, []);
 
   return (
-    <section className="relative bg-white dark:bg-zinc-900py-24">
+    <section className="relative bg-white dark:bg-zinc-900 py-24">
       {/* Subtle radial glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-sage-green/3 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
@@ -147,12 +147,12 @@ export default function Testimonials() {
           </FadeIn>
 
           {/* Nav */}
-          <div className="mt-5 flex items-center justify-center gap-3">
-            <button
-              onClick={goPrev}
-              className="rounded-md border border-gray-200 bg-white dark:bg-zinc-900p-1.5 transition-all duration-200 hover:bg-gray-50 hover:shadow-sm active:scale-95"
-              aria-label="Previous testimonial"
-            >
+           <div className="mt-5 flex items-center justify-center gap-3">
+             <button
+               onClick={goPrev}
+               className="rounded-md border border-gray-200 bg-white dark:bg-zinc-900 p-1.5 transition-all duration-200 hover:bg-gray-50 hover:shadow-sm active:scale-95"
+               aria-label="Previous testimonial"
+             >
               <ChevronLeft className="h-4 w-4 text-gray-500" />
             </button>
             <div className="flex gap-1.5">
@@ -169,11 +169,11 @@ export default function Testimonials() {
                 />
               ))}
             </div>
-            <button
-              onClick={goNext}
-              className="rounded-md border border-gray-200 bg-white dark:bg-zinc-900p-1.5 transition-all duration-200 hover:bg-gray-50 hover:shadow-sm active:scale-95"
-              aria-label="Next testimonial"
-            >
+             <button
+               onClick={goNext}
+               className="rounded-md border border-gray-200 bg-white dark:bg-zinc-900 p-1.5 transition-all duration-200 hover:bg-gray-50 hover:shadow-sm active:scale-95"
+               aria-label="Next testimonial"
+             >
               <ChevronRight className="h-4 w-4 text-gray-500" />
             </button>
           </div>

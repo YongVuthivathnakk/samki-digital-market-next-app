@@ -111,7 +111,7 @@ export default function Navbar() {
               </button>
               {catOpen && (
                 <div className="absolute left-0 top-full pt-1">
-                  <div role="menu" className="w-48 origin-top animate-fade-in-down rounded-md border border-zinc-200 bg-white dark:bg-zinc-900py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+                   <div role="menu" className="w-48 origin-top animate-fade-in-down rounded-md border border-zinc-200 bg-white dark:bg-zinc-900 py-1 shadow-lg dark:border-zinc-800">
                     {NAV_CATEGORIES.map(({ display, value }) => (
                       <Link
                         key={value}
@@ -138,7 +138,7 @@ export default function Navbar() {
                  onChange={(e) => setSearchQuery(e.target.value)}
                  placeholder="Search..."
                  aria-label="Search products"
-                 className="w-44 rounded-md border border-zinc-200 bg-zinc-50/80 py-1.5 pl-9 pr-3 text-sm text-zinc-900 dark:text-zinc-100placeholder:text-zinc-400 transition-all duration-300 focus:w-56 focus:border-emerald-400 focus:bg-white dark:bg-zinc-900focus:outline-none focus:ring-1 focus:ring-emerald-400/20 dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-500 dark:focus:border-emerald-500"
+                  className="w-44 rounded-md border border-zinc-200 bg-zinc-50/80 py-1.5 pl-9 pr-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 transition-all duration-300 focus:w-56 focus:border-emerald-400 focus:bg-white dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-emerald-400/20 dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-500 dark:focus:border-emerald-500"
                />
              </form>
 
@@ -190,7 +190,7 @@ export default function Navbar() {
             onClick={() => setMenuOpen(false)}
           />
           <div
-            className="fixed left-0 right-0 top-[65px] z-40 border-b border-zinc-100 bg-white dark:bg-zinc-900lg:hidden dark:border-zinc-800 dark:bg-zinc-950"
+            className="fixed left-0 right-0 top-[65px] z-40 border-b border-zinc-100 bg-white dark:bg-zinc-950 lg:hidden dark:border-zinc-800"
             style={{ animation: 'fade-in-down 0.3s cubic-bezier(0.16, 1, 0.3, 1) both' }}
           >
             <div className="mx-auto max-w-7xl px-4 py-4">
@@ -203,7 +203,7 @@ export default function Navbar() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search products..."
-                    className="w-full rounded-md border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-3 text-sm text-zinc-900 dark:text-zinc-100placeholder:text-zinc-400 focus:border-zinc-300 focus:bg-white dark:bg-zinc-900focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                    className="w-full rounded-md border border-zinc-200 bg-zinc-50 py-2.5 pl-9 pr-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-300 focus:bg-white dark:bg-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-500"
                   />
                 </div>
               </form>

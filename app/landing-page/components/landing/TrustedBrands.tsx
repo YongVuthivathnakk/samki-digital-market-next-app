@@ -40,7 +40,7 @@ export default function TrustedBrands() {
   const { ref, inView } = useInView({ threshold: 0.3 });
 
   return (
-    <section ref={ref} className="border-y border-gray-100/70 bg-white dark:bg-zinc-900py-10 overflow-hidden">
+    <section ref={ref} className="border-y border-gray-100/70 bg-white dark:bg-zinc-900 py-10 overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeIn>
           <p className="mb-7 text-center text-xs font-medium uppercase tracking-widest text-gray-400">

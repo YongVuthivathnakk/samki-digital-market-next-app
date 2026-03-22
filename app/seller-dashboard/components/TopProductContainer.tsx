@@ -27,27 +27,27 @@ export default function TopProductContainer({ products }: TopProductContainerPro
   const displayProducts = products || defaultProducts;
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 h-full flex flex-col">
-      <h3 className="text-xl font-bold text-gray-900 mb-6">Top Products</h3>
+    <div className="bg-white dark:bg-zinc-900 rounded-lg shadow-sm p-6 h-full flex flex-col">
+      <h3 className="text-xl font-bold text-gray-900 dark:text-zinc-100 mb-6">Top Products</h3>
 
       <div className="space-y-4 flex-1 overflow-y-auto min-h-0">
         {displayProducts.map((product) => (
-          <div key={product.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition flex-shrink-0">
+          <div key={product.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-700 transition flex-shrink-0">
             <div className="flex items-center gap-4 flex-1">
-              <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center text-2xl border border-gray-200">
+              <div className="w-12 h-12 bg-white dark:bg-zinc-700 rounded-lg flex items-center justify-center text-2xl border border-gray-200 dark:border-zinc-600">
                 {product.image}
               </div>
               <div className="flex-1">
-                <p className="font-semibold text-gray-900">{product.name}</p>
-                <p className="text-sm text-gray-600">{product.unitsSold} sold</p>
+                <p className="font-semibold text-gray-900 dark:text-zinc-100">{product.name}</p>
+                <p className="text-sm text-gray-600 dark:text-zinc-400">{product.unitsSold} sold</p>
               </div>
             </div>
 
             <div className="flex items-center gap-6">
               <div className="text-right">
-                <p className="font-bold text-gray-900">${product.price}</p>
+                <p className="font-bold text-gray-900 dark:text-zinc-100">${product.price}</p>
               </div>
-              <div className={`flex items-center gap-1 font-semibold ${product.growth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              <div className={`flex items-center gap-1 font-semibold ${product.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                 {product.growth >= 0 ? (
                   <>
                     <TrendingUp className="w-4 h-4" />

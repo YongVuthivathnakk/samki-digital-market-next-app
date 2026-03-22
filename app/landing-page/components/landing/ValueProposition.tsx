@@ -58,7 +58,7 @@ export default function ValueProposition() {
             const Icon = feature.icon;
             return (
               <FadeIn key={feature.title} delay={i * 120} duration={650} scale={0.97}>
-                <div className="card-lift border-hover-accent group h-full rounded-lg bg-white dark:bg-zinc-900p-6">
+                 <div className="card-lift border-hover-accent group h-full rounded-lg bg-white dark:bg-zinc-900 p-6">
                   <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-sage-green/10 text-sage-green transition-all duration-400 group-hover:bg-sage-green group-hover:text-white group-hover:shadow-md group-hover:shadow-sage-green/20">
                     <Icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
                   </div>

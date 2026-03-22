@@ -72,8 +72,8 @@ function Checkbox({
       <span
         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
           checked
-            ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-600 dark:bg-emerald-600'
-            : 'border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900dark:bg-zinc-900'
+             ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-600 dark:bg-emerald-600'
+             : 'border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900'
         }`}
       >
         {checked && (
@@ -292,7 +292,7 @@ export default function FilterSidebar({
 
        {/* Mobile drawer */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-full w-80 flex-col overflow-y-auto bg-white dark:bg-zinc-900dark:bg-zinc-950 shadow-xl transition-transform duration-300 lg:hidden ${
+        className={`fixed left-0 top-0 z-50 flex h-full w-80 flex-col overflow-y-auto bg-white dark:bg-zinc-950 shadow-xl transition-transform duration-300 lg:hidden ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

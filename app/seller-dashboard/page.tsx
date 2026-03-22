@@ -56,7 +56,7 @@ export default function SellerDashboard() {
   const router = useRouter();
 
   return (
-    <div className="flex h-screen bg-cream-white text-forest-charcoal">
+    <div className="flex h-screen bg-cream-white dark:bg-zinc-950 text-forest-charcoal dark:text-zinc-100">
       {/* Sidebar */}
       <motion.aside
         initial={{ x: -280 }}
@@ -169,7 +169,7 @@ export default function SellerDashboard() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.3 }}
-        className="flex-1 p-6 sm:p-8 bg-cream-white overflow-y-auto flex flex-col"
+         className="flex-1 p-6 sm:p-8 bg-cream-white dark:bg-zinc-950 overflow-y-auto flex flex-col"
       >
         {/* Top Header */}
         <motion.div
@@ -179,10 +179,10 @@ export default function SellerDashboard() {
           className="flex items-center justify-between mb-8"
         >
           <motion.div variants={itemVariants}>
-            <h2 className="text-3xl sm:text-4xl font-bold text-forest-charcoal">
+             <h2 className="text-3xl sm:text-4xl font-bold text-forest-charcoal dark:text-zinc-100">
               Welcome back, Vathanak!
-            </h2>
-            <p className="text-forest-charcoal/60 text-sm mt-1">
+             </h2>
+             <p className="text-forest-charcoal/60 dark:text-zinc-400 text-sm mt-1">
               Here's what's happening with your store today
             </p>
           </motion.div>
@@ -191,19 +191,19 @@ export default function SellerDashboard() {
             className="flex items-center gap-3"
           >
             <div className="relative hidden sm:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-charcoal/40" />
+               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-charcoal/40 dark:text-zinc-400" />
               <input
                 type="text"
                 placeholder="Search products, orders..."
-                className="pl-10 pr-4 py-2 rounded-xl border border-sage-light bg-white text-forest-charcoal placeholder-forest-charcoal/40 focus:outline-none focus:ring-2 focus:ring-sage-green focus:border-transparent transition-all"
+                 className="pl-10 pr-4 py-2 rounded-xl border border-sage-light dark:border-zinc-700 bg-white dark:bg-zinc-800 text-forest-charcoal dark:text-zinc-100 placeholder-forest-charcoal/40 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-sage-green dark:focus:ring-sage-light focus:border-transparent transition-all"
               />
             </div>
             <motion.button
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
-              className="relative p-2.5 rounded-xl hover:bg-sage-light/50 transition-colors"
+               className="relative p-2.5 rounded-xl hover:bg-sage-light/50 dark:hover:bg-zinc-800 transition-colors"
             >
-              <Bell className="w-5 h-5 text-forest-charcoal" />
+               <Bell className="w-5 h-5 text-forest-charcoal dark:text-zinc-100" />
               <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></span>
             </motion.button>
           </motion.div>
@@ -269,7 +269,7 @@ export default function SellerDashboard() {
           animate="visible"
           className="mb-8"
         >
-          <motion.h3 variants={itemVariants} className="text-xl font-bold text-forest-charcoal mb-4">
+           <motion.h3 variants={itemVariants} className="text-xl font-bold text-forest-charcoal dark:text-zinc-100 mb-4">
             Quick Actions
           </motion.h3>
            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

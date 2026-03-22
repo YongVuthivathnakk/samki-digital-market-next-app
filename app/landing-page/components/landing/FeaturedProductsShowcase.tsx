@@ -10,7 +10,7 @@ export default function FeaturedProductsShowcase() {
   const featuredProducts = getFeaturedProducts().slice(0, 4);
 
   return (
-    <section className="relative bg-white dark:bg-zinc-900py-24">
+    <section className="relative bg-white dark:bg-zinc-900 py-24">
       {/* Background texture */}
       <div
         className="pointer-events-none absolute inset-0 opacity-2"
@@ -44,7 +44,7 @@ export default function FeaturedProductsShowcase() {
               <FadeIn key={product.id} delay={80 + i * 120} duration={650} scale={0.96}>
                 <Link
                   href={`/product/${product.id}`}
-                  className="card-lift group block overflow-hidden rounded-lg border border-gray-200 bg-white dark:bg-zinc-900transition-shadow duration-500 hover:shadow-xl hover:shadow-gray-200/60"
+                   className="card-lift group block overflow-hidden rounded-lg border border-gray-200 bg-white dark:bg-zinc-900 transition-shadow duration-500 hover:shadow-xl hover:shadow-gray-200/60"
                 >
                   {/* Image with hover overlay */}
                   <div className="img-hover-overlay relative aspect-4/5 overflow-hidden bg-cream-white">
@@ -59,14 +59,14 @@ export default function FeaturedProductsShowcase() {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                     {product.isOrganic && (
-                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white dark:bg-zinc-90090 px-2 py-0.5 backdrop-blur-sm">
+                       <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white dark:bg-zinc-900/90 px-2 py-0.5 backdrop-blur-sm">
                         <Leaf className="h-3 w-3 text-sage-green" />
                         <span className="text-[10px] font-medium text-sage-green">Organic</span>
                       </div>
                     )}
                     {/* Quick view hint on hover */}
                     <div className="absolute inset-x-0 bottom-0 flex items-center justify-center pb-4 translate-y-2 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-hover:opacity-100">
-                      <span className="rounded-full bg-white dark:bg-zinc-90090 px-3.5 py-1.5 text-xs font-medium text-forest-charcoal backdrop-blur-sm shadow-sm">
+                       <span className="rounded-full bg-white dark:bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-forest-charcoal backdrop-blur-sm shadow-sm">
                         Quick view
                       </span>
                     </div>

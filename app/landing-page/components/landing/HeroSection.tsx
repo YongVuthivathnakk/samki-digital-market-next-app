@@ -22,7 +22,7 @@ export default function HeroSection() {
   const { ref, inView } = useInView({ threshold: 0.05 });
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-white dark:bg-zinc-900dark:bg-zinc-950">
+    <section ref={ref} className="relative overflow-hidden bg-white dark:bg-zinc-950">
       {/* Hero background image */}
       <div
         className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-7"
@@ -54,7 +54,7 @@ export default function HeroSection() {
             </div>
 
             <h1
-              className="text-4xl font-semibold leading-[1.15] tracking-tight text-zinc-900 dark:text-zinc-100dark:text-zinc-100 sm:text-5xl lg:text-[3.5rem]"
+              className="text-4xl font-semibold leading-[1.15] tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-5xl lg:text-[3.5rem]"
               style={{
                 opacity: inView ? 1 : 0,
                 transform: inView ? 'none' : 'translateY(28px)',
@@ -93,7 +93,7 @@ export default function HeroSection() {
               </Link>
               <Link
                 href="/marketplace"
-                className="btn-lift inline-flex items-center justify-center rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900dark:bg-zinc-900 px-6 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 hover:bg-zinc-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
+                className="btn-lift inline-flex items-center justify-center rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 hover:bg-zinc-50 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
               >
                 Browse products
               </Link>
@@ -116,7 +116,7 @@ export default function HeroSection() {
                     transition: `opacity 0.5s ${SPRING_EASE} ${0.75 + i * 0.1}s, transform 0.6s ${SPRING_EASE} ${0.75 + i * 0.1}s`,
                   }}
                 >
-                  <div className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100dark:text-zinc-100">
+                  <div className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
                     <StatCounter end={stat.value} suffix={stat.suffix} run={inView} />
                   </div>
                   <div className="mt-0.5 text-sm text-zinc-400 dark:text-zinc-500">{stat.label}</div>
@@ -144,8 +144,8 @@ export default function HeroSection() {
                    className="object-cover"
                    sizes="(max-width: 640px) 45vw, 200px"
                  />
-                 <div className="absolute bottom-2 left-2 rounded-md bg-white dark:bg-zinc-90090 px-2 py-0.5 backdrop-blur-sm dark:bg-zinc-900/90">
-                   <span className="text-[10px] font-medium text-zinc-900 dark:text-zinc-100dark:text-zinc-100">Best Seller</span>
+                  <div className="absolute bottom-2 left-2 rounded-md bg-white dark:bg-zinc-900/90 px-2 py-0.5 backdrop-blur-sm">
+                    <span className="text-[10px] font-medium text-zinc-900 dark:text-zinc-100">Best Seller</span>
                  </div>
                </div>
                <div className="relative aspect-3/4 overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
@@ -156,8 +156,8 @@ export default function HeroSection() {
                    className="object-cover"
                    sizes="(max-width: 640px) 45vw, 200px"
                  />
-                 <div className="absolute bottom-2 left-2 rounded-md bg-white dark:bg-zinc-90090 px-2 py-0.5 backdrop-blur-sm dark:bg-zinc-900/90">
-                   <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-500">Organic</span>
+                  <div className="absolute bottom-2 left-2 rounded-md bg-white dark:bg-zinc-900/90 px-2 py-0.5 backdrop-blur-sm">
+                    <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-500">Organic</span>
                  </div>
                </div>
             </div>
@@ -184,8 +184,8 @@ export default function HeroSection() {
                      className="object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
                      sizes="280px"
                    />
-                   <div className="absolute bottom-3 left-3 rounded-md bg-white dark:bg-zinc-90090 px-2.5 py-1 backdrop-blur-sm dark:bg-zinc-900/90">
-                     <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100dark:text-zinc-100">Best Seller</span>
+                    <div className="absolute bottom-3 left-3 rounded-md bg-white dark:bg-zinc-900/90 px-2.5 py-1 backdrop-blur-sm">
+                      <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">Best Seller</span>
                    </div>
                  </div>
                  {/* Bottom-left */}
@@ -223,8 +223,8 @@ export default function HeroSection() {
                      className="object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
                      sizes="280px"
                    />
-                   <div className="absolute bottom-3 left-3 rounded-md bg-white dark:bg-zinc-90090 px-2.5 py-1 backdrop-blur-sm dark:bg-zinc-900/90">
-                     <span className="text-xs font-medium text-emerald-600 dark:text-emerald-500">Organic</span>
+                    <div className="absolute bottom-3 left-3 rounded-md bg-white dark:bg-zinc-900/90 px-2.5 py-1 backdrop-blur-sm">
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-500">Organic</span>
                    </div>
                  </div>
                  {/* Bottom-right */}
