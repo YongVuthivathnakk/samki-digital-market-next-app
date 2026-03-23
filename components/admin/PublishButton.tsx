@@ -16,6 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface PublishButtonProps extends DocumentHandle {
   variant?: "default" | "outline" | "ghost";
@@ -30,6 +31,7 @@ function PublishButtonContent({
   const [isPublishing, setIsPublishing] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const apply = useApplyDocumentActions();
+  const { t } = useTranslation();
 
   // Get the document to check if it's a draft
   const { data: document } = useDocument(handle);
@@ -66,7 +68,7 @@ function PublishButtonContent({
     return (
       <Button variant={variant} size={size} disabled className="min-w-[140px]">
         <Check className="mr-2 h-4 w-4 text-green-500" />
-        Published!
+        {t("admin.publish.published")}
       </Button>
     );
   }
@@ -82,12 +84,12 @@ function PublishButtonContent({
       {isPublishing ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Publishing...
+          {t("admin.publish.publishing")}
         </>
       ) : (
         <>
           <Save className="mr-2 h-4 w-4" />
-          Publish
+          {t("admin.publish.publish")}
         </>
       )}
     </Button>
@@ -115,6 +117,7 @@ function RevertButtonContent({ size = "icon", ...handle }: RevertButtonProps) {
   const [isReverting, setIsReverting] = useState(false);
   const [justReverted, setJustReverted] = useState(false);
   const apply = useApplyDocumentActions();
+  const { t } = useTranslation();
 
   // Get the document to check if it's a draft
   const { data: document } = useDocument(handle);
@@ -172,7 +175,7 @@ function RevertButtonContent({ size = "icon", ...handle }: RevertButtonProps) {
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        <p>Discard changes</p>
+        <p>{t("admin.publish.discardChanges")}</p>
       </TooltipContent>
     </Tooltip>
   );

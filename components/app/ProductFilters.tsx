@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { SKIN_TYPES, CONCERNS, SORT_OPTIONS } from "@/lib/constants/filters";
+import { formatPrice } from "@/lib/utils";
 import type { ALL_CATEGORIES_QUERYResult } from "@/sanity.types";
 
 interface ProductFiltersProps {
@@ -96,7 +97,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
   };
 
   const handleClearFilters = () => {
-    router.push("/", { scroll: false });
+    router.push("/products", { scroll: false });
   };
 
   const clearSingleFilter = (key: string) => {
@@ -121,13 +122,13 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
       <span
         className={`block text-sm font-medium ${
           isActive
-            ? "text-emerald-900 dark:text-emerald-100"
+            ? "text-zinc-900 dark:text-zinc-100"
             : "text-zinc-700 dark:text-zinc-300"
         }`}
       >
         {children}
         {isActive && (
-          <Badge className="ml-2 h-5 bg-emerald-500 px-1.5 text-xs text-white hover:bg-emerald-500">
+          <Badge className="ml-2 h-5 bg-zinc-900 px-1.5 text-xs text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-100">
             Active
           </Badge>
         )}
@@ -146,12 +147,12 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
   );
 
   return (
-    <div className="space-y-6 rounded-lg border border-emerald-200 bg-white p-6 dark:border-emerald-900 dark:bg-zinc-950">
+    <div className="space-y-6 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
       {/* Clear Filters - Show at top when active */}
       {hasActiveFilters && (
-        <div className="rounded-lg border-2 border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-700 dark:bg-emerald-950">
+        <div className="rounded-lg border border-zinc-300 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-900">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
+            <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
               {activeFilterCount}{" "}
               {activeFilterCount === 1 ? "filter" : "filters"} applied
             </span>
@@ -159,7 +160,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <Button
             size="sm"
             onClick={handleClearFilters}
-            className="w-full bg-emerald-500 text-white hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+            className="w-full"
           >
             <X className="mr-2 h-4 w-4" />
             Clear All Filters
@@ -179,7 +180,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
             defaultValue={currentSearch}
             className={`flex-1 ${
               isSearchActive
-                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
+                ? "border-emerald-700 ring-1 ring-emerald-700 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }`}
           />
@@ -203,7 +204,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <SelectTrigger
             className={
               isCategoryActive
-                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
+                ? "border-emerald-700 ring-1 ring-emerald-700 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }
           >
@@ -234,7 +235,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <SelectTrigger
             className={
               isColorActive
-                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
+                ? "border-emerald-700 ring-1 ring-emerald-700 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }
           >
@@ -265,7 +266,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <SelectTrigger
             className={
               isMaterialActive
-                ? "border-emerald-500 ring-1 ring-emerald-500 dark:border-emerald-400 dark:ring-emerald-400"
+                ? "border-emerald-700 ring-1 ring-emerald-700 dark:border-emerald-400 dark:ring-emerald-400"
                 : ""
             }
           >
@@ -285,7 +286,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
       {/* Price Range */}
       <div>
         <FilterLabel isActive={isPriceActive} filterKey="price">
-          Price Range: ${priceRange[0]} - ${priceRange[1]}
+          Price Range: {formatPrice(priceRange[0])} - {formatPrice(priceRange[1])}
         </FilterLabel>
         <Slider
           min={0}
@@ -299,7 +300,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
               maxPrice: max < 5000 ? max : null,
             })
           }
-          className={`mt-4 ${isPriceActive ? "[&_[role=slider]]:border-emerald-500 [&_[role=slider]]:ring-emerald-500" : ""}`}
+          className={`mt-4 ${isPriceActive ? "[&_[role=slider]]:border-emerald-700 [&_[role=slider]]:ring-emerald-700" : ""}`}
         />
       </div>
 
@@ -312,7 +313,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
             onChange={(e) =>
               updateParams({ inStock: e.target.checked ? "true" : null })
             }
-            className="h-5 w-5 rounded border-zinc-300 text-emerald-500 focus:ring-emerald-500 dark:border-zinc-600 dark:bg-zinc-800"
+            className="h-5 w-5 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-500 dark:border-zinc-600 dark:bg-zinc-800"
           />
           <span
             className={`text-sm font-medium ${
@@ -323,7 +324,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           >
             Show only in-stock
             {isInStockActive && (
-              <Badge className="ml-2 h-5 bg-emerald-500 px-1.5 text-xs text-white hover:bg-emerald-500">
+              <Badge className="ml-2 h-5 bg-zinc-900 px-1.5 text-xs text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-100">
                 Active
               </Badge>
             )}

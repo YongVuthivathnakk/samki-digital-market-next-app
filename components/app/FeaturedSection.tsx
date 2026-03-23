@@ -11,19 +11,11 @@ export function FeaturedSection({ products }: FeaturedSectionProps) {
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-white py-16 dark:bg-zinc-950 sm:py-20">
+    <section className="border-t border-zinc-100 bg-white py-14 dark:border-zinc-800 dark:bg-zinc-950 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Bestsellers
-          </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
-            Featured Products
-          </h2>
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400">
-            Hand-picked favorites from our top sellers
-          </p>
-        </div>
+        <h2 className="mb-8 text-xs font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+          Featured
+        </h2>
         <Suspense fallback={<FeaturedCarouselSkeleton />}>
           <FeaturedCarousel products={products} />
         </Suspense>

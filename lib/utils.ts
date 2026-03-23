@@ -5,17 +5,25 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Approximate exchange rate USD → KHR */
+const KHR_EXCHANGE_RATE = 4100;
+
 /**
  * Format a price amount with currency symbol
- * @param amount - The price amount (can be null/undefined)
- * @param currency - Currency symbol (default: "£")
- * @returns Formatted price string (e.g., "£599.99")
+ * @param amount - The price amount in USD (can be null/undefined)
+ * @param currency - "USD" or "KHR" (default: "USD")
+ * @returns Formatted price string (e.g., "$29.99" or "៛122,900")
  */
 export function formatPrice(
   amount: number | null | undefined,
-  currency = "$"
+  currency: "USD" | "KHR" = "USD"
 ): string {
-  return `${currency}${(amount ?? 0).toFixed(2)}`;
+  const usd = amount ?? 0;
+  if (currency === "KHR") {
+    const khr = Math.round(usd * KHR_EXCHANGE_RATE);
+    return `៛${khr.toLocaleString("en-US")}`;
+  }
+  return `$${usd.toFixed(2)}`;
 }
 
 type DateFormatOption = "short" | "long" | "datetime";

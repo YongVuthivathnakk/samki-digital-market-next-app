@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { getOrderStatus } from "@/lib/constants/orderStatus";
 import { formatPrice, formatOrderNumber } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface OrderProjection {
   orderNumber: string;
@@ -80,6 +81,7 @@ function OrderRowSkeleton() {
 }
 
 function RecentOrdersContent({ sellerId }: { sellerId: string }) {
+  const { t } = useTranslation();
   const { data: orders } = useDocuments({
     documentType: "order",
     filter: `count(items[product._ref in *[_type=="product" && seller._ref=="${sellerId}"]._id]) > 0`,
@@ -94,7 +96,7 @@ function RecentOrdersContent({ sellerId }: { sellerId: string }) {
           <ShoppingCart className="h-6 w-6 text-zinc-400" />
         </div>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          No orders yet
+          {t("admin.recentOrders.empty")}
         </p>
       </div>
     );
@@ -122,17 +124,18 @@ function RecentOrdersSkeleton() {
 }
 
 export function RecentOrders({ sellerId }: { sellerId: string }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
         <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-          Recent Orders
+          {t("admin.recentOrders.title")}
         </h2>
         <Link
           href="/admin/orders"
           className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
         >
-          View all →
+          {t("admin.recentOrders.viewAll")}
         </Link>
       </div>
       <div className="p-4">

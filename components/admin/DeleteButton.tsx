@@ -20,6 +20,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface DeleteButtonProps {
   handle: DocumentHandle;
@@ -32,6 +33,7 @@ function DeleteButtonContent({
 }: DeleteButtonProps) {
   const router = useRouter();
   const apply = useApplyDocumentActions();
+  const { t } = useTranslation();
 
   const baseId = handle.documentId.replace("drafts.", "");
 
@@ -57,7 +59,7 @@ function DeleteButtonContent({
 
   const handleDelete = async () => {
     const confirmed = window.confirm(
-      "Delete this product permanently? This cannot be undone.",
+      t("admin.delete.confirmMessage"),
     );
     if (!confirmed) return;
 
@@ -98,14 +100,13 @@ function DeleteButtonContent({
                 target="_blank"
               >
                 <Trash2 className="h-4 w-4" />
-                Delete in Studio
+                {t("admin.delete.deleteInStudio")}
               </Link>
             </Button>
           </TooltipTrigger>
           <TooltipContent>
             <p>
-              This product is referenced by {orderCount} order
-              {orderCount !== 1 ? "s" : ""}
+              {t("admin.delete.referencedTooltip", { count: String(orderCount) })}
             </p>
           </TooltipContent>
         </Tooltip>
@@ -122,7 +123,7 @@ function DeleteButtonContent({
       onClick={handleDelete}
     >
       <Trash2 className="h-4 w-4" />
-      Delete
+      {t("admin.delete.delete")}
     </Button>
   );
 }

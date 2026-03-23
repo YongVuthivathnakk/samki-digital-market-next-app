@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { AddToCartButton } from "@/components/app/AddToCartButton";
 import { AskAISimilarButton } from "@/components/app/AskAISimilarButton";
 import { StockBadge } from "@/components/app/StockBadge";
 import { formatPrice } from "@/lib/utils";
+import { useTranslation, useCurrency } from "@/lib/i18n/context";
 import type { PRODUCT_BY_SLUG_QUERYResult } from "@/sanity.types";
 
 interface ProductInfoProps {
@@ -10,6 +13,8 @@ interface ProductInfoProps {
 }
 
 export function ProductInfo({ product }: ProductInfoProps) {
+  const { t } = useTranslation();
+  const { currency } = useCurrency();
   const imageUrl = product.images?.[0]?.asset?.url;
 
   return (
@@ -17,7 +22,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
       {/* Category */}
       {product.category && (
         <Link
-          href={`/?category=${product.category.slug}`}
+          href={`/products?category=${product.category.slug}`}
           className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
         >
           {product.category.title}
@@ -31,7 +36,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
 
       {/* Price */}
       <p className="mt-4 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
-        {formatPrice(product.price)}
+        {formatPrice(product.price, currency)}
       </p>
 
       {/* Description */}
@@ -58,7 +63,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
       <div className="mt-6 space-y-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
         {product.skinType && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Skin Type</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{t("product.skinType")}</span>
             <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
               {product.skinType}
             </span>
@@ -66,7 +71,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
         )}
         {product.concern && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Concern</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{t("product.concern")}</span>
             <span className="font-medium capitalize text-zinc-900 dark:text-zinc-100">
               {product.concern}
             </span>
@@ -74,7 +79,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
         )}
         {product.volume && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Volume</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{t("product.volume")}</span>
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
               {product.volume}
             </span>
@@ -82,7 +87,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
         )}
         {product.ingredients && (
           <div className="flex flex-col gap-1 text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Key Ingredients</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{t("product.ingredients")}</span>
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
               {product.ingredients}
             </span>
@@ -90,7 +95,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
         )}
         {product.seller && (
           <div className="flex justify-between text-sm">
-            <span className="text-zinc-500 dark:text-zinc-400">Sold by</span>
+            <span className="text-zinc-500 dark:text-zinc-400">{t("product.soldBy")}</span>
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
               {product.seller.storeName}
             </span>

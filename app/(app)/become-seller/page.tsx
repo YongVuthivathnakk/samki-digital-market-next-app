@@ -1,11 +1,11 @@
 import { Metadata } from "next";
 import { SellerRegistrationForm } from "./SellerRegistrationForm";
-import { ShieldCheck, TrendingUp, Users, Leaf } from "lucide-react";
+import { ShieldCheck, TrendingUp, Users } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Become a Seller | Samki Digital Market",
+  title: "Become a Seller | Samki",
   description:
-    "Start selling your skincare products on Samki Digital Market. Join our trusted community of verified sellers.",
+    "Start selling your skincare products on Samki. Join our trusted community of verified sellers.",
 };
 
 const benefits = [
@@ -33,17 +33,14 @@ export default function BecomeSellerPage() {
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-emerald-600 to-teal-600 px-4 py-16 text-center text-white sm:py-20">
+      <div className="border-b border-zinc-200 bg-white px-4 py-16 text-center dark:border-zinc-800 dark:bg-zinc-950 sm:py-20">
         <div className="mx-auto max-w-2xl">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/20">
-            <Leaf className="h-6 w-6" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Sell on Samki Digital Market
+          <h1 className="text-2xl font-light uppercase tracking-wide text-zinc-900 dark:text-zinc-100 sm:text-3xl">
+            Sell on Samki
           </h1>
-          <p className="mt-4 text-lg text-emerald-100">
+          <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
             Join our community of trusted skincare sellers and grow your
-            business with our powerful marketplace platform.
+            business with our marketplace platform.
           </p>
         </div>
       </div>
@@ -54,12 +51,12 @@ export default function BecomeSellerPage() {
           {benefits.map((benefit) => (
             <div
               key={benefit.title}
-              className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950"
+              className="border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950/50">
-                <benefit.icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex h-10 w-10 items-center justify-center bg-zinc-100 dark:bg-zinc-800">
+                <benefit.icon className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
               </div>
-              <h3 className="mt-4 font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="mt-4 font-medium text-zinc-900 dark:text-zinc-100">
                 {benefit.title}
               </h3>
               <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -72,8 +69,8 @@ export default function BecomeSellerPage() {
 
       {/* Registration Form */}
       <div className="mx-auto max-w-lg px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+        <div className="border border-zinc-200 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950">
+          <h2 className="text-lg font-medium text-zinc-900 dark:text-zinc-100">
             Register as a Seller
           </h2>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">

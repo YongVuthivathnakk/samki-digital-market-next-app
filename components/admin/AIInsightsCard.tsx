@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface SalesTrends {
   summary: string;
@@ -106,6 +107,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const hasFetched = useRef(false);
+  const { t } = useTranslation();
 
   const fetchInsights = useCallback(async (isRefresh = false) => {
     try {
@@ -153,7 +155,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
             </div>
             <div>
               <h3 className="font-semibold text-red-900 dark:text-red-100">
-                Failed to load insights
+                {t("admin.insights.error")}
               </h3>
               <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             </div>
@@ -165,7 +167,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
             className="border-red-300 text-red-700 hover:bg-red-100 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-900/50"
           >
             <RefreshCw className="mr-2 h-4 w-4" />
-            Retry
+            {t("admin.insights.retry")}
           </Button>
         </div>
       </div>
@@ -188,14 +190,13 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           </div>
           <div>
             <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-              AI Insights
+              {t("admin.insights.title")}
             </h2>
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Updated{" "}
-              {new Date(generatedAt).toLocaleTimeString([], {
+              {t("admin.insights.updated", { time: new Date(generatedAt).toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
-              })}
+              }) })}
             </p>
           </div>
         </div>
@@ -211,7 +212,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           ) : (
             <RefreshCw className="h-4 w-4" />
           )}
-          Refresh
+          {t("admin.insights.refresh")}
         </Button>
       </div>
 
@@ -219,11 +220,11 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
       <div className="grid grid-cols-2 gap-px border-b border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800 sm:grid-cols-4">
         <div className="bg-white p-4 dark:bg-zinc-900">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Revenue (7d)
+            {t("admin.insights.revenue7d")}
           </p>
           <p className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            £
-            {Number(rawMetrics.currentRevenue).toLocaleString("en-GB", {
+            $
+            {Number(rawMetrics.currentRevenue).toLocaleString("en-US", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
@@ -239,30 +240,30 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
             )}
           >
             {Number(rawMetrics.revenueChange) > 0 ? "+" : ""}
-            {rawMetrics.revenueChange}% vs last week
+            {rawMetrics.revenueChange}% {t("admin.insights.vsLastWeek")}
           </p>
         </div>
         <div className="bg-white p-4 dark:bg-zinc-900">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Orders (7d)
+            {t("admin.insights.orders7d")}
           </p>
           <p className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-100">
             {rawMetrics.orderCount}
           </p>
-          <p className="text-xs text-zinc-500">This week</p>
+          <p className="text-xs text-zinc-500">{t("admin.insights.thisWeek")}</p>
         </div>
         <div className="bg-white p-4 dark:bg-zinc-900">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Avg Order
+            {t("admin.insights.avgOrder")}
           </p>
           <p className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-100">
-            £{rawMetrics.avgOrderValue}
+            ${rawMetrics.avgOrderValue}
           </p>
-          <p className="text-xs text-zinc-500">Per order</p>
+          <p className="text-xs text-zinc-500">{t("admin.insights.perOrder")}</p>
         </div>
         <div className="bg-white p-4 dark:bg-zinc-900">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Pending
+            {t("admin.insights.pending")}
           </p>
           <p
             className={cn(
@@ -274,7 +275,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           >
             {rawMetrics.unfulfilledCount}
           </p>
-          <p className="text-xs text-zinc-500">To ship</p>
+          <p className="text-xs text-zinc-500">{t("admin.insights.toShip")}</p>
         </div>
       </div>
 
@@ -285,7 +286,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           <div className="flex items-center gap-2">
             <TrendIcon trend={insights.salesTrends.trend} />
             <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
-              Sales Trends
+              {t("admin.insights.salesTrends")}
             </h3>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -309,7 +310,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           <div className="flex items-center gap-2">
             <Package className="h-4 w-4 text-blue-500" />
             <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
-              Inventory
+              {t("admin.insights.inventory")}
             </h3>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -346,14 +347,14 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-violet-500" />
             <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
-              Action Items
+              {t("admin.insights.actionItems")}
             </h3>
           </div>
 
           {insights.actionItems.urgent.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-medium uppercase tracking-wide text-red-600 dark:text-red-400">
-                Urgent
+                {t("admin.insights.urgent")}
               </p>
               {insights.actionItems.urgent.map((item, i) => (
                 <div
@@ -370,7 +371,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           {insights.actionItems.recommended.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                Recommended
+                {t("admin.insights.recommended")}
               </p>
               <ul className="space-y-1">
                 {insights.actionItems.recommended.map((item, i) => (
@@ -389,7 +390,7 @@ export function AIInsightsCard({ sellerId }: { sellerId: string }) {
           {insights.actionItems.opportunities.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-medium uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                Opportunities
+                {t("admin.insights.opportunities")}
               </p>
               <ul className="space-y-1">
                 {insights.actionItems.opportunities.map((item, i) => (

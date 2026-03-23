@@ -16,6 +16,7 @@ import {
 } from "@/components/admin";
 import { useSellerId } from "@/lib/hooks/useSellerContext";
 import { ORDER_STATUS_TABS } from "@/lib/constants/orderStatus";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface OrderListContentProps {
   statusFilter: string;
@@ -28,6 +29,7 @@ function OrderListContent({
   searchFilter,
   sellerId,
 }: OrderListContentProps) {
+  const { t } = useTranslation();
   // Combine seller, status, and search filters
   const filters: string[] = [
     `count(items[product._ref in *[_type=="product" && seller._ref=="${sellerId}"]._id]) > 0`,
@@ -54,15 +56,15 @@ function OrderListContent({
 
   if (!orders || orders.length === 0) {
     const description = searchFilter
-      ? "Try adjusting your search terms."
+      ? t("admin.orders.noSearchResults")
       : statusFilter === "all"
-        ? "Orders will appear here when customers make purchases."
-        : `No ${statusFilter} orders at the moment.`;
+        ? t("admin.orders.emptyDesc")
+        : t("admin.orders.noStatusOrders", { status: statusFilter });
 
     return (
       <EmptyState
         icon={ShoppingCart}
-        title="No orders found"
+        title={t("admin.orders.empty")}
         description={description}
       />
     );
@@ -88,7 +90,7 @@ function OrderListContent({
             onClick={() => loadMore()}
             disabled={isPending}
           >
-            {isPending ? "Loading..." : "Load More"}
+            {isPending ? t("common.loading") : t("admin.common.loadMore")}
           </Button>
         </div>
       )}
@@ -117,23 +119,24 @@ export default function OrdersPage() {
   const sellerId = useSellerId();
   const { filter: searchFilter, isSearching } =
     useOrderSearchFilter(searchQuery);
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 sm:text-3xl">
-          Orders
+          {t("admin.orders.title")}
         </h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 sm:text-base">
-          Manage and track customer orders
+          {t("admin.orders.subtitle")}
         </p>
       </div>
 
       {/* Search and Tabs */}
       <div className="flex flex-col gap-4">
         <AdminSearch
-          placeholder="Search by order # or email..."
+          placeholder={t("admin.orders.searchPlaceholder")}
           value={searchQuery}
           onChange={setSearchQuery}
           className="w-full sm:max-w-xs"
@@ -147,7 +150,7 @@ export default function OrdersPage() {
                   value={tab.value}
                   className="text-xs sm:text-sm"
                 >
-                  {tab.label}
+                  {t(`admin.status.${tab.value}`)}
                 </TabsTrigger>
               ))}
             </TabsList>

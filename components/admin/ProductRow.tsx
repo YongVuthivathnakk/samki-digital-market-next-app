@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/utils";
 import { isLowStock, isOutOfStock } from "@/lib/constants/stock";
+import { useTranslation } from "@/lib/i18n/context";
 import { StockInput } from "./StockInput";
 import { PriceInput } from "./PriceInput";
 import { FeaturedToggle } from "./FeaturedToggle";
@@ -58,6 +59,7 @@ function ProductRowContent(handle: DocumentHandle) {
   // Check if document is a draft (unpublished changes)
   const { data: document } = useDocument(handle);
   const isDraft = document?._id?.startsWith("drafts.");
+  const { t } = useTranslation();
 
   if (!data) return null;
 
@@ -110,7 +112,7 @@ function ProductRowContent(handle: DocumentHandle) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="truncate font-medium text-zinc-900 group-hover:text-zinc-600 dark:text-zinc-100 dark:group-hover:text-zinc-300 sm:hover:text-zinc-600 sm:dark:hover:text-zinc-300">
-                {data.name || "Untitled Product"}
+                {data.name || t("admin.product.untitled")}
               </span>
               {data.featured && (
                 <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400 sm:hidden" />
@@ -137,7 +139,7 @@ function ProductRowContent(handle: DocumentHandle) {
                   className="h-5 gap-1 border-orange-300 bg-orange-50 px-1.5 text-[10px] font-medium text-orange-600 dark:border-orange-500/50 dark:bg-orange-950/50 dark:text-orange-400"
                 >
                   <CircleAlert className="h-3 w-3" />
-                  Draft
+                  {t("admin.product.draft")}
                 </Badge>
               </div>
             )}
@@ -153,11 +155,11 @@ function ProductRowContent(handle: DocumentHandle) {
               </span>
               <span className="text-zinc-300 dark:text-zinc-600">•</span>
               <span className="text-zinc-500 dark:text-zinc-400">
-                {data.stock} in stock
+                {data.stock} {t("admin.product.inStock")}
               </span>
               {outOfStock && (
                 <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
-                  Out
+                  {t("admin.product.out")}
                 </Badge>
               )}
               {lowStock && (
@@ -165,7 +167,7 @@ function ProductRowContent(handle: DocumentHandle) {
                   variant="secondary"
                   className="h-5 bg-amber-100 px-1.5 text-[10px] text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
                 >
-                  Low
+                  {t("admin.product.low")}
                 </Badge>
               )}
             </div>
@@ -188,7 +190,7 @@ function ProductRowContent(handle: DocumentHandle) {
           </Suspense>
           {outOfStock && (
             <Badge variant="destructive" className="text-xs">
-              Out
+              {t("admin.product.out")}
             </Badge>
           )}
           {lowStock && (
@@ -196,7 +198,7 @@ function ProductRowContent(handle: DocumentHandle) {
               variant="secondary"
               className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
             >
-              Low
+              {t("admin.product.low")}
             </Badge>
           )}
         </div>

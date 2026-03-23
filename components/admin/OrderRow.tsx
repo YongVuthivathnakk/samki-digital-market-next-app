@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getOrderStatus } from "@/lib/constants/orderStatus";
 import { formatPrice, formatDate, formatOrderNumber } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface OrderProjection {
   orderNumber: string;
@@ -30,6 +31,7 @@ function OrderRowContent(handle: DocumentHandle) {
       "itemCount": count(items)
     }`,
   });
+  const { t } = useTranslation();
 
   if (!data) return null;
 
@@ -56,7 +58,7 @@ function OrderRowContent(handle: DocumentHandle) {
               {data.email}
             </p>
             <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
-              {data.itemCount} {data.itemCount === 1 ? "item" : "items"}
+              {data.itemCount} {data.itemCount === 1 ? t("admin.orderDetail.item") : t("admin.orderDetail.items")}
               {data.createdAt && (
                 <>
                   {" · "}
@@ -102,7 +104,7 @@ function OrderRowContent(handle: DocumentHandle) {
             className={`${status.color} flex w-fit items-center gap-1 text-[10px] sm:text-xs`}
           >
             <StatusIcon className="h-3 w-3" />
-            <span className="hidden sm:inline">{status.label}</span>
+            <span className="hidden sm:inline">{t("admin.status." + data.status)}</span>
           </Badge>
         </Link>
       </TableCell>

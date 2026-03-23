@@ -5,6 +5,7 @@ import { auth } from "@clerk/nextjs/server";
 import { ArrowLeft, CreditCard, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PaymentProofForm } from "@/components/app/PaymentProofForm";
+import { OrderProgress } from "@/components/app/OrderProgress";
 import { sanityFetch } from "@/sanity/lib/live";
 import { ORDER_BY_ID_QUERY } from "@/lib/sanity/queries/orders";
 import { getOrderStatus } from "@/lib/constants/orderStatus";
@@ -61,6 +62,11 @@ export default async function OrderDetailPage({ params }: OrderPageProps) {
             {status.label}
           </Badge>
         </div>
+      </div>
+
+      {/* Order Progress */}
+      <div className="mb-8 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
+        <OrderProgress status={order.status ?? "pending_payment"} />
       </div>
 
       <div className="grid gap-8 lg:grid-cols-5">

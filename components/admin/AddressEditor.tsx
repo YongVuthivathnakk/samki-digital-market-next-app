@@ -9,34 +9,36 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface AddressEditorProps extends DocumentHandle {}
 
 function AddressField({
   handle,
   field,
-  label,
-  placeholder,
+  labelKey,
+  placeholderKey,
 }: {
   handle: DocumentHandle;
   field: string;
-  label: string;
-  placeholder?: string;
+  labelKey: string;
+  placeholderKey?: string;
 }) {
   const path = `address.${field}`;
   const { data: value } = useDocument({ ...handle, path });
   const editField = useEditDocument({ ...handle, path });
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-1.5">
       <Label htmlFor={field} className="text-xs text-zinc-500 dark:text-zinc-400">
-        {label}
+        {t(labelKey)}
       </Label>
       <Input
         id={field}
         value={(value as string) ?? ""}
         onChange={(e) => editField(e.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholderKey ? t(placeholderKey) : undefined}
         className="h-9"
       />
     </div>
@@ -47,24 +49,24 @@ function AddressEditorContent(handle: AddressEditorProps) {
   return (
     <div className="space-y-3">
       <Suspense fallback={<Skeleton className="h-16" />}>
-        <AddressField handle={handle} field="name" label="Full Name" placeholder="John Doe" />
+        <AddressField handle={handle} field="name" labelKey="admin.address.fullName" placeholderKey="admin.address.fullNamePlaceholder" />
       </Suspense>
       <Suspense fallback={<Skeleton className="h-16" />}>
-        <AddressField handle={handle} field="line1" label="Address Line 1" placeholder="123 Main St" />
+        <AddressField handle={handle} field="line1" labelKey="admin.address.line1" placeholderKey="admin.address.line1Placeholder" />
       </Suspense>
       <Suspense fallback={<Skeleton className="h-16" />}>
-        <AddressField handle={handle} field="line2" label="Address Line 2" placeholder="Apt 4B (optional)" />
+        <AddressField handle={handle} field="line2" labelKey="admin.address.line2" placeholderKey="admin.address.line2Placeholder" />
       </Suspense>
       <div className="grid grid-cols-2 gap-3">
         <Suspense fallback={<Skeleton className="h-16" />}>
-          <AddressField handle={handle} field="city" label="City" placeholder="London" />
+          <AddressField handle={handle} field="city" labelKey="admin.address.city" placeholderKey="admin.address.cityPlaceholder" />
         </Suspense>
         <Suspense fallback={<Skeleton className="h-16" />}>
-          <AddressField handle={handle} field="postcode" label="Postcode" placeholder="SW1A 1AA" />
+          <AddressField handle={handle} field="postcode" labelKey="admin.address.postcode" placeholderKey="admin.address.postcodePlaceholder" />
         </Suspense>
       </div>
       <Suspense fallback={<Skeleton className="h-16" />}>
-        <AddressField handle={handle} field="country" label="Country" placeholder="United Kingdom" />
+        <AddressField handle={handle} field="country" labelKey="admin.address.country" placeholderKey="admin.address.countryPlaceholder" />
       </Suspense>
     </div>
   );

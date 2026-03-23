@@ -1,4 +1,4 @@
-import { Sparkles, Package, Search } from "lucide-react";
+import { MessageCircle, Package, Search } from "lucide-react";
 
 interface WelcomeScreenProps {
   onSuggestionClick: (message: { text: string }) => void;
@@ -23,8 +23,8 @@ export function WelcomeScreen({
 }: WelcomeScreenProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center text-center px-4">
-      <div className="rounded-full bg-emerald-100 p-4 dark:bg-emerald-900/30">
-        <Sparkles className="h-8 w-8 text-emerald-500" />
+      <div className="rounded-full bg-zinc-100 p-4 dark:bg-zinc-800">
+        <MessageCircle className="h-8 w-8 text-zinc-400" />
       </div>
       <h3 className="mt-4 text-lg font-medium text-zinc-900 dark:text-zinc-100">
         How can I help you today?
@@ -32,7 +32,7 @@ export function WelcomeScreen({
       <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400 max-w-xs">
         {isSignedIn
           ? "I can help you find skincare products, check your orders, and track deliveries."
-          : "I can help you find skincare products by skin type, concern, or price. Just ask!"}
+          : "I can help you find skincare products by skin type, concern, or price."}
       </p>
 
       {/* Product suggestions */}
@@ -47,7 +47,7 @@ export function WelcomeScreen({
               key={suggestion}
               type="button"
               onClick={() => onSuggestionClick({ text: suggestion })}
-              className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50 hover:border-emerald-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:border-emerald-600"
+              className="border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:border-zinc-500"
             >
               {suggestion}
             </button>
@@ -68,7 +68,7 @@ export function WelcomeScreen({
                 key={suggestion}
                 type="button"
                 onClick={() => onSuggestionClick({ text: suggestion })}
-                className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
+                className="border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
               >
                 {suggestion}
               </button>

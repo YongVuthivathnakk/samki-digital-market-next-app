@@ -11,6 +11,7 @@ import {
 import { AlertTriangle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface ProductProjection {
   name: string;
@@ -35,6 +36,7 @@ function LowStockProductRow(handle: DocumentHandle) {
       }
     }`,
   });
+  const { t } = useTranslation();
 
   if (!data) return null;
 
@@ -69,7 +71,7 @@ function LowStockProductRow(handle: DocumentHandle) {
         variant={isOutOfStock ? "destructive" : "secondary"}
         className="shrink-0"
       >
-        {isOutOfStock ? "Out of stock" : `${data.stock} left`}
+        {isOutOfStock ? t("admin.lowStock.outOfStock") : t("admin.lowStock.left", { count: String(data.stock) })}
       </Badge>
     </Link>
   );
@@ -86,6 +88,7 @@ function LowStockProductRowSkeleton() {
 }
 
 function LowStockAlertContent({ sellerId }: { sellerId: string }) {
+  const { t } = useTranslation();
   // Fetch products with low stock (stock <= 5) for this seller
   const { data: lowStockProducts } = useDocuments({
     documentType: "product",
@@ -101,7 +104,7 @@ function LowStockAlertContent({ sellerId }: { sellerId: string }) {
           <span className="text-2xl">✓</span>
         </div>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          All products are well stocked!
+          {t("admin.lowStock.allGood")}
         </p>
       </div>
     );
@@ -122,7 +125,7 @@ function LowStockAlertContent({ sellerId }: { sellerId: string }) {
           href="/admin/inventory?filter=low-stock"
           className="block text-center text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
         >
-          View all {lowStockProducts.length} low stock items →
+          {t("admin.lowStock.viewAll", { count: String(lowStockProducts.length) })}
         </Link>
       )}
     </div>
@@ -140,12 +143,13 @@ function LowStockAlertSkeleton() {
 }
 
 export function LowStockAlert({ sellerId }: { sellerId: string }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center gap-2 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
         <AlertTriangle className="h-5 w-5 text-amber-500" />
         <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-          Low Stock Alerts
+          {t("admin.lowStock.title")}
         </h2>
       </div>
       <div className="p-4">

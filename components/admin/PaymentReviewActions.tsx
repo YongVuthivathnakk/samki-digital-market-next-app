@@ -8,6 +8,7 @@ import { sellerReviewOrderPayment } from "@/lib/actions/order-payment";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface PaymentReviewActionsProps {
   orderId: string;
@@ -18,6 +19,7 @@ export function PaymentReviewActions({ orderId, status }: PaymentReviewActionsPr
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [note, setNote] = useState("");
+  const { t } = useTranslation();
 
   if (status !== "payment_submitted") {
     return null;
@@ -32,14 +34,14 @@ export function PaymentReviewActions({ orderId, status }: PaymentReviewActionsPr
       });
 
       if (!result.success) {
-        toast.error("Review failed", {
-          description: result.error ?? "Could not update payment status.",
+        toast.error(t("admin.payment.reviewFailed"), {
+          description: result.error ?? t("admin.payment.reviewFailedDesc"),
         });
         return;
       }
 
       toast.success(
-        decision === "approve" ? "Payment approved" : "Payment rejected",
+        decision === "approve" ? t("admin.payment.approved") : t("admin.payment.rejected"),
       );
       router.refresh();
     });
@@ -48,18 +50,18 @@ export function PaymentReviewActions({ orderId, status }: PaymentReviewActionsPr
   return (
     <div className="space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
       <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        Review Payment Proof
+        {t("admin.payment.reviewTitle")}
       </h3>
 
       <div className="space-y-1.5">
         <Label htmlFor="payment-review-note" className="text-xs">
-          Note (optional)
+          {t("admin.payment.noteLabel")}
         </Label>
         <Input
           id="payment-review-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note for this decision"
+          placeholder={t("admin.payment.notePlaceholder")}
         />
       </div>
 
@@ -74,7 +76,7 @@ export function PaymentReviewActions({ orderId, status }: PaymentReviewActionsPr
           ) : (
             <Check className="mr-2 h-4 w-4" />
           )}
-          Approve
+          {t("admin.payment.approve")}
         </Button>
         <Button
           onClick={() => review("reject")}
@@ -83,7 +85,7 @@ export function PaymentReviewActions({ orderId, status }: PaymentReviewActionsPr
           className="flex-1"
         >
           <X className="mr-2 h-4 w-4" />
-          Reject
+          {t("admin.payment.reject")}
         </Button>
       </div>
     </div>

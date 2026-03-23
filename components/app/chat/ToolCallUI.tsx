@@ -61,12 +61,12 @@ export function ToolCallUI({ toolPart, closeChat }: ToolCallUIProps) {
         <div
           className={`flex items-center gap-3 rounded-xl px-4 py-2 text-sm ${
             isComplete
-              ? "bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800"
+              ? "bg-zinc-50 border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700"
               : "bg-amber-50 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-800"
           }`}
         >
           {isComplete ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-zinc-600 dark:text-zinc-400 shrink-0" />
           ) : (
             <Loader2 className="h-4 w-4 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
           )}
@@ -74,7 +74,7 @@ export function ToolCallUI({ toolPart, closeChat }: ToolCallUIProps) {
             <span
               className={`font-medium ${
                 isComplete
-                  ? "text-emerald-700 dark:text-emerald-300"
+                  ? "text-zinc-700 dark:text-zinc-300"
                   : "text-amber-700 dark:text-amber-300"
               }`}
             >

@@ -40,7 +40,7 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatusValue, OrderStatusConfig> =
       label: "Pending Payment",
       color: "bg-amber-100 text-amber-800",
       icon: Clock3,
-      emoji: "⏳",
+      emoji: "",
       iconColor: "text-amber-600 dark:text-amber-400",
       iconBgColor: "bg-amber-100 dark:bg-amber-900/30",
     },
@@ -49,7 +49,7 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatusValue, OrderStatusConfig> =
       label: "Payment Submitted",
       color: "bg-indigo-100 text-indigo-800",
       icon: Receipt,
-      emoji: "🧾",
+      emoji: "",
       iconColor: "text-indigo-600 dark:text-indigo-400",
       iconBgColor: "bg-indigo-100 dark:bg-indigo-900/30",
     },
@@ -58,16 +58,16 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatusValue, OrderStatusConfig> =
       label: "Paid",
       color: "bg-green-100 text-green-800",
       icon: CreditCard,
-      emoji: "✅",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
-      iconBgColor: "bg-emerald-100 dark:bg-emerald-900/30",
+      emoji: "",
+      iconColor: "text-green-600 dark:text-green-400",
+      iconBgColor: "bg-green-100 dark:bg-green-900/30",
     },
     shipped: {
       value: "shipped",
       label: "Shipped",
       color: "bg-blue-100 text-blue-800",
       icon: Truck,
-      emoji: "📦",
+      emoji: "",
       iconColor: "text-blue-600 dark:text-blue-400",
       iconBgColor: "bg-blue-100 dark:bg-blue-900/30",
     },
@@ -76,16 +76,16 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatusValue, OrderStatusConfig> =
       label: "Delivered",
       color: "bg-zinc-100 text-zinc-800",
       icon: Package,
-      emoji: "🎉",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
-      iconBgColor: "bg-emerald-100 dark:bg-emerald-900/30",
+      emoji: "",
+      iconColor: "text-zinc-600 dark:text-zinc-400",
+      iconBgColor: "bg-zinc-100 dark:bg-zinc-800",
     },
     cancelled: {
       value: "cancelled",
       label: "Cancelled",
       color: "bg-red-100 text-red-800",
       icon: XCircle,
-      emoji: "❌",
+      emoji: "",
       iconColor: "text-red-600 dark:text-red-400",
       iconBgColor: "bg-red-100 dark:bg-red-900/30",
     },
@@ -123,5 +123,5 @@ export const getOrderStatusEmoji = (
   status: string | null | undefined
 ): string => {
   const config = getOrderStatus(status);
-  return `${config.emoji} ${config.label}`;
+  return config.label;
 };

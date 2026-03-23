@@ -8,21 +8,33 @@ import { Footer } from "@/components/app/Footer";
 import { CartSheet } from "@/components/app/CartSheet";
 import { ChatSheet } from "@/components/app/ChatSheet";
 import { AppShell } from "@/components/app/AppShell";
+import { LanguageProvider } from "@/lib/i18n/context";
+import { Suspense } from "react";
+import { sanityFetch } from "@/sanity/lib/live";
+import { ALL_CATEGORIES_QUERY } from "@/lib/sanity/queries/categories";
 
-function AppLayout({ children }: { children: React.ReactNode }) {
+async function AppLayout({ children }: { children: React.ReactNode }) {
+  const { data: categories } = await sanityFetch({
+    query: ALL_CATEGORIES_QUERY,
+  });
+
   return (
     <ClerkProvider>
       <CartStoreProvider>
         <ChatStoreProvider>
-          <AppShell>
-            <Header />
-            <main>{children}</main>
-            <Footer />
-          </AppShell>
-          <CartSheet />
-          <ChatSheet />
-          <Toaster position="bottom-center" />
-          <SanityLive />
+          <LanguageProvider>
+            <AppShell>
+              <Suspense>
+                <Header categories={categories} />
+              </Suspense>
+              <main>{children}</main>
+              <Footer />
+            </AppShell>
+            <CartSheet />
+            <ChatSheet />
+            <Toaster position="bottom-center" />
+            <SanityLive />
+          </LanguageProvider>
         </ChatStoreProvider>
       </CartStoreProvider>
     </ClerkProvider>

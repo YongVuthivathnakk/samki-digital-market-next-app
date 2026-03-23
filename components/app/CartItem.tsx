@@ -8,6 +8,7 @@ import { useCartActions } from "@/lib/store/cart-store-provider";
 import { AddToCartButton } from "@/components/app/AddToCartButton";
 import { StockBadge } from "@/components/app/StockBadge";
 import { cn, formatPrice } from "@/lib/utils";
+import { useCurrency } from "@/lib/i18n/context";
 import type { CartItem as CartItemType } from "@/lib/store/cart-store";
 import type { StockInfo } from "@/lib/hooks/useCartStock";
 
@@ -18,6 +19,7 @@ interface CartItemProps {
 
 export function CartItem({ item, stockInfo }: CartItemProps) {
   const { removeItem } = useCartActions();
+  const { currency } = useCurrency();
 
   const isOutOfStock = stockInfo?.isOutOfStock ?? false;
   const exceedsStock = stockInfo?.exceedsStock ?? false;
@@ -77,7 +79,7 @@ export function CartItem({ item, stockInfo }: CartItemProps) {
         </div>
 
         <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-          {formatPrice(item.price)}
+          {formatPrice(item.price, currency)}
         </p>
 
         {/* Stock Badge & Quantity Controls */}

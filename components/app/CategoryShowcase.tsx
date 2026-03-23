@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import type { ALL_CATEGORIES_QUERYResult } from "@/sanity.types";
 
 interface CategoryShowcaseProps {
@@ -11,30 +10,22 @@ export function CategoryShowcase({ categories }: CategoryShowcaseProps) {
   if (categories.length === 0) return null;
 
   return (
-    <section className="bg-zinc-50/50 py-16 dark:bg-zinc-900/50 sm:py-20">
+    <section className="border-t border-zinc-100 py-16 dark:border-zinc-800 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Categories
-          </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
-            Shop by Category
-          </h2>
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400">
-            Find exactly what your skin needs
-          </p>
-        </div>
+        <p className="text-xs uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+          Categories
+        </p>
 
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3">
           {categories.slice(0, 6).map((category) => {
             const imageUrl = category.image?.asset?.url;
             return (
               <Link
                 key={category._id}
-                href={`/?category=${category.slug}`}
-                className="group relative overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-800"
+                href={`/products?category=${category.slug}`}
+                className="group relative overflow-hidden bg-zinc-100 dark:bg-zinc-800"
               >
-                <div className="relative aspect-3/2">
+                <div className="relative aspect-4/3">
                   {imageUrl ? (
                     <Image
                       src={imageUrl}
@@ -44,17 +35,13 @@ export function CategoryShowcase({ categories }: CategoryShowcaseProps) {
                       sizes="(max-width: 768px) 50vw, 33vw"
                     />
                   ) : (
-                    <div className="h-full w-full bg-linear-to-br from-emerald-400 to-teal-500" />
+                    <div className="h-full w-full bg-zinc-200 dark:bg-zinc-700" />
                   )}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent transition-colors duration-300 group-hover:from-black/80" />
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <h3 className="text-lg font-bold text-white sm:text-xl">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <h3 className="text-sm font-medium text-white">
                       {category.title}
                     </h3>
-                    <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-white/80 transition-all duration-300 group-hover:gap-2.5 group-hover:text-emerald-300">
-                      Browse Collection
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
                   </div>
                 </div>
               </Link>

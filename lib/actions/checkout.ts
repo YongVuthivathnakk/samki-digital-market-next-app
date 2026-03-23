@@ -13,6 +13,15 @@ interface CartItem {
   image?: string;
 }
 
+interface ShippingAddress {
+  name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  postcode: string;
+  country: string;
+}
+
 interface CheckoutResult {
   success: boolean;
   url?: string;
@@ -28,7 +37,8 @@ function generateOrderNumber() {
  * Validates stock and prices against Sanity before creating order
  */
 export async function createCheckoutSession(
-  items: CartItem[]
+  items: CartItem[],
+  address?: ShippingAddress,
 ): Promise<CheckoutResult> {
   try {
     // 1. Verify user is authenticated
@@ -137,6 +147,16 @@ export async function createCheckoutSession(
       status: "pending_payment",
       paymentMethod: "bakong_manual",
       createdAt: new Date().toISOString(),
+      ...(address && {
+        address: {
+          name: address.name,
+          line1: address.line1,
+          line2: address.line2 || undefined,
+          city: address.city,
+          postcode: address.postcode,
+          country: address.country,
+        },
+      }),
     });
 
     const baseUrl =

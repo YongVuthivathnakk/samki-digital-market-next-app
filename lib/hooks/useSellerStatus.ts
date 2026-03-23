@@ -8,6 +8,7 @@ interface SellerStatus {
   isApproved: boolean;
   isLoading: boolean;
   sellerId: string | null;
+  sellerName: string | null;
 }
 
 export function useSellerStatus(): SellerStatus {
@@ -17,11 +18,12 @@ export function useSellerStatus(): SellerStatus {
     isApproved: false,
     isLoading: true,
     sellerId: null,
+    sellerName: null,
   });
 
   useEffect(() => {
     if (!isSignedIn) {
-      setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null });
+      setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null, sellerName: null });
       return;
     }
 
@@ -33,10 +35,11 @@ export function useSellerStatus(): SellerStatus {
           isApproved: data.isApproved,
           isLoading: false,
           sellerId: data.seller?._id ?? null,
+          sellerName: data.seller?.storeName ?? data.seller?.name ?? null,
         });
       })
       .catch(() => {
-        setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null });
+        setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null, sellerName: null });
       });
   }, [isSignedIn]);
 

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ORDER_STATUS_CONFIG, getOrderStatus, type OrderStatusValue } from "@/lib/constants/orderStatus";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface StatusSelectProps extends DocumentHandle {}
 
@@ -24,6 +25,7 @@ function StatusSelectContent(handle: StatusSelectProps) {
   const { data: status } = useDocument({ ...handle, path: "status" });
   const editStatus = useEditDocument({ ...handle, path: "status" });
   const apply = useApplyDocumentActions();
+  const { t } = useTranslation();
 
   const currentStatus = (status as string) ?? "paid";
   const statusConfig = getOrderStatus(currentStatus);
@@ -41,7 +43,7 @@ function StatusSelectContent(handle: StatusSelectProps) {
         <SelectValue>
           <div className="flex items-center gap-2">
             <StatusIcon className="h-4 w-4" />
-            {statusConfig.label}
+            {t("admin.status." + currentStatus)}
           </div>
         </SelectValue>
       </SelectTrigger>
@@ -52,7 +54,7 @@ function StatusSelectContent(handle: StatusSelectProps) {
             <SelectItem key={value} value={value}>
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4" />
-                {config.label}
+                {t("admin.status." + value)}
               </div>
             </SelectItem>
           );

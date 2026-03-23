@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCartActions, useCartItem } from "@/lib/store/cart-store-provider";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface AddToCartButtonProps {
   productId: string;
@@ -26,6 +27,7 @@ export function AddToCartButton({
   const { addItem, updateQuantity } = useCartActions();
   const cartItem = useCartItem(productId);
 
+  const { t } = useTranslation();
   const quantityInCart = cartItem?.quantity ?? 0;
   const isOutOfStock = stock <= 0;
   const isAtMax = quantityInCart >= stock;
@@ -51,7 +53,7 @@ export function AddToCartButton({
         variant="secondary"
         className={cn("h-11 w-full", className)}
       >
-        Out of Stock
+        {t("product.outOfStock")}
       </Button>
     );
   }
@@ -61,7 +63,7 @@ export function AddToCartButton({
     return (
       <Button onClick={handleAdd} className={cn("h-11 w-full", className)}>
         <ShoppingBag className="mr-2 h-4 w-4" />
-        Add to Basket
+        {t("product.addToCart")}
       </Button>
     );
   }

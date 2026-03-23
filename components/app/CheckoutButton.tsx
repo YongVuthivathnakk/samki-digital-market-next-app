@@ -7,22 +7,32 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCartItems } from "@/lib/store/cart-store-provider";
 import { createCheckoutSession } from "@/lib/actions/checkout";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface CheckoutButtonProps {
   disabled?: boolean;
+  address?: {
+    name: string;
+    line1: string;
+    line2?: string;
+    city: string;
+    postcode: string;
+    country: string;
+  };
 }
 
-export function CheckoutButton({ disabled }: CheckoutButtonProps) {
+export function CheckoutButton({ disabled, address }: CheckoutButtonProps) {
   const router = useRouter();
   const items = useCartItems();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const handleCheckout = () => {
     setError(null);
 
     startTransition(async () => {
-      const result = await createCheckoutSession(items);
+      const result = await createCheckoutSession(items, address);
 
       if (result.success && result.url) {
         // Redirect to payment instructions page
@@ -47,12 +57,12 @@ export function CheckoutButton({ disabled }: CheckoutButtonProps) {
         {isPending ? (
           <>
             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            Processing...
+            {t("checkout.processing")}
           </>
         ) : (
           <>
             <QrCode className="mr-2 h-5 w-5" />
-            Continue to Bakong Payment
+            {t("checkout.payWithBakong")}
           </>
         )}
       </Button>

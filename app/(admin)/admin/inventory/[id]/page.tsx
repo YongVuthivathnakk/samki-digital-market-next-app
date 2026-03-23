@@ -9,7 +9,7 @@ import {
   useDocumentProjection,
   type DocumentHandle,
 } from "@sanity/sdk-react";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, AlertTriangle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,26 +28,27 @@ import {
   ImageUploader,
   DeleteButton,
 } from "@/components/admin";
+import { useTranslation } from "@/lib/i18n/context";
 
 const SKIN_TYPES = [
-  { value: "oily", label: "Oily" },
-  { value: "dry", label: "Dry" },
-  { value: "combination", label: "Combination" },
-  { value: "sensitive", label: "Sensitive" },
-  { value: "normal", label: "Normal" },
-  { value: "all", label: "All Skin Types" },
+  { value: "oily", key: "admin.skinType.oily" },
+  { value: "dry", key: "admin.skinType.dry" },
+  { value: "combination", key: "admin.skinType.combination" },
+  { value: "sensitive", key: "admin.skinType.sensitive" },
+  { value: "normal", key: "admin.skinType.normal" },
+  { value: "all", key: "admin.skinType.all" },
 ];
 
 const CONCERNS = [
-  { value: "acne", label: "Acne" },
-  { value: "aging", label: "Aging" },
-  { value: "dark-spots", label: "Dark Spots" },
-  { value: "dryness", label: "Dryness" },
-  { value: "dullness", label: "Dullness" },
-  { value: "pores", label: "Pores" },
-  { value: "redness", label: "Redness" },
-  { value: "sun-protection", label: "Sun Protection" },
-  { value: "hydration", label: "Hydration" },
+  { value: "acne", key: "admin.concern.acne" },
+  { value: "aging", key: "admin.concern.aging" },
+  { value: "dark-spots", key: "admin.concern.darkSpots" },
+  { value: "dryness", key: "admin.concern.dryness" },
+  { value: "dullness", key: "admin.concern.dullness" },
+  { value: "pores", key: "admin.concern.pores" },
+  { value: "redness", key: "admin.concern.redness" },
+  { value: "sun-protection", key: "admin.concern.sunProtection" },
+  { value: "hydration", key: "admin.concern.hydration" },
 ];
 
 // Field editor components
@@ -128,6 +129,7 @@ function StockEditor(handle: DocumentHandle) {
 function SkinTypeEditor(handle: DocumentHandle) {
   const { data: skinType } = useDocument({ ...handle, path: "skinType" });
   const editSkinType = useEditDocument({ ...handle, path: "skinType" });
+  const { t } = useTranslation();
 
   return (
     <Select
@@ -135,12 +137,12 @@ function SkinTypeEditor(handle: DocumentHandle) {
       onValueChange={(value) => editSkinType(value)}
     >
       <SelectTrigger>
-        <SelectValue placeholder="Select skin type" />
+        <SelectValue placeholder={t("admin.productEditor.skinTypePlaceholder")} />
       </SelectTrigger>
       <SelectContent>
         {SKIN_TYPES.map((s) => (
           <SelectItem key={s.value} value={s.value}>
-            {s.label}
+            {t(s.key)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -151,6 +153,7 @@ function SkinTypeEditor(handle: DocumentHandle) {
 function ConcernEditor(handle: DocumentHandle) {
   const { data: concern } = useDocument({ ...handle, path: "concern" });
   const editConcern = useEditDocument({ ...handle, path: "concern" });
+  const { t } = useTranslation();
 
   return (
     <Select
@@ -158,12 +161,12 @@ function ConcernEditor(handle: DocumentHandle) {
       onValueChange={(value) => editConcern(value)}
     >
       <SelectTrigger>
-        <SelectValue placeholder="Select concern" />
+        <SelectValue placeholder={t("admin.productEditor.concernPlaceholder")} />
       </SelectTrigger>
       <SelectContent>
         {CONCERNS.map((c) => (
           <SelectItem key={c.value} value={c.value}>
-            {c.label}
+            {t(c.key)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -234,6 +237,7 @@ function CategoryEditor(handle: DocumentHandle) {
     documentType: "category",
     orderings: [{ field: "title", direction: "asc" }],
   });
+  const { t } = useTranslation();
 
   const currentRef = (category as { _ref?: string })?._ref ?? "";
 
@@ -245,7 +249,7 @@ function CategoryEditor(handle: DocumentHandle) {
       }
     >
       <SelectTrigger>
-        <SelectValue placeholder="Select category" />
+        <SelectValue placeholder={t("admin.productEditor.categoryPlaceholder")} />
       </SelectTrigger>
       <SelectContent>
         {categories?.map((categoryHandle) => (
@@ -272,6 +276,7 @@ function ProductStoreLink(handle: DocumentHandle) {
     ...handle,
     projection: `{ slug }`,
   });
+  const { t } = useTranslation();
 
   const slug = data?.slug?.current;
 
@@ -283,14 +288,53 @@ function ProductStoreLink(handle: DocumentHandle) {
       target="_blank"
       className="flex items-center justify-center gap-1 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
     >
-      View on store
+      {t("admin.productEditor.viewOnStore")}
       <ExternalLink className="h-3.5 w-3.5" />
     </Link>
   );
 }
 
+function ProductValidation({ handle }: { handle: DocumentHandle }) {
+  const { data: name } = useDocument({ ...handle, path: "name" });
+  const { data: slug } = useDocument({ ...handle, path: "slug" });
+  const { data: price } = useDocument({ ...handle, path: "price" });
+  const { data: category } = useDocument({ ...handle, path: "category" });
+  const { data: images } = useDocument({ ...handle, path: "images" });
+  const { t } = useTranslation();
+
+  const warnings: string[] = [];
+  if (!name || (name as string).trim() === "") warnings.push(t("admin.productEditor.validation.name"));
+  const slugVal = (slug as { current?: string })?.current;
+  if (!slugVal || slugVal.trim() === "") warnings.push(t("admin.productEditor.validation.slug"));
+  if (!price || (price as number) <= 0) warnings.push(t("admin.productEditor.validation.price"));
+  const catRef = (category as { _ref?: string })?._ref;
+  if (!catRef) warnings.push(t("admin.productEditor.validation.category"));
+  if (!images || (images as unknown[]).length === 0) warnings.push(t("admin.productEditor.validation.images"));
+
+  if (warnings.length === 0) return null;
+
+  return (
+    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30">
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div>
+          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+            {t("admin.productEditor.validation.title")}
+          </p>
+          <ul className="mt-1 list-inside list-disc space-y-0.5 text-sm text-amber-700 dark:text-amber-300">
+            {warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
   const { data: name } = useDocument({ ...handle, path: "name" });
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -298,10 +342,10 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 sm:text-2xl">
-            {(name as string) || "New Product"}
+            {(name as string) || t("admin.productEditor.newProduct")}
           </h1>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Edit product details
+            {t("admin.productEditor.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -315,35 +359,40 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
         </div>
       </div>
 
+      {/* Validation Warnings */}
+      <Suspense fallback={null}>
+        <ProductValidation handle={handle} />
+      </Suspense>
+
       <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
         {/* Main Form */}
         <div className="space-y-6 lg:col-span-2">
           {/* Basic Info */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
-              Basic Information
+              {t("admin.productEditor.basicInfo")}
             </h2>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name">{t("admin.productEditor.name")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <NameEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="slug">Slug</Label>
+                <Label htmlFor="slug">{t("admin.productEditor.slug")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <SlugEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">{t("admin.productEditor.description")}</Label>
                 <Suspense fallback={<Skeleton className="h-24" />}>
                   <DescriptionEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label>Category</Label>
+                <Label>{t("admin.productEditor.category")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <CategoryEditor {...handle} />
                 </Suspense>
@@ -354,17 +403,17 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Pricing & Inventory */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
-              Pricing & Inventory
+              {t("admin.productEditor.pricingInventory")}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="price">Price ($)</Label>
+                <Label htmlFor="price">{t("admin.productEditor.price")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <PriceEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="stock">Stock</Label>
+                <Label htmlFor="stock">{t("admin.productEditor.stock")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <StockEditor {...handle} />
                 </Suspense>
@@ -375,29 +424,29 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Attributes */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
-              Attributes
+              {t("admin.productEditor.attributes")}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Skin Type</Label>
+                <Label>{t("admin.productEditor.skinType")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <SkinTypeEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label>Concern</Label>
+                <Label>{t("admin.productEditor.concern")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <ConcernEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2">
-                <Label>Volume</Label>
+                <Label>{t("admin.productEditor.volume")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <VolumeEditor {...handle} />
                 </Suspense>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Ingredients</Label>
+                <Label>{t("admin.productEditor.ingredients")}</Label>
                 <Suspense fallback={<Skeleton className="h-10" />}>
                   <IngredientsEditor {...handle} />
                 </Suspense>
@@ -408,16 +457,16 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Options */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
-              Options
+              {t("admin.productEditor.options")}
             </h2>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                    Featured Product
+                    {t("admin.productEditor.featured")}
                   </p>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Show on homepage and promotions
+                    {t("admin.productEditor.featuredDesc")}
                   </p>
                 </div>
                 <Suspense fallback={<Skeleton className="h-6 w-11" />}>
@@ -434,7 +483,7 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Image Upload */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
-              Product Images
+              {t("admin.productEditor.images")}
             </h2>
             <ImageUploader {...handle} />
             <div className="mt-4">
@@ -447,17 +496,17 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Studio Link */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-              Advanced Editing
+              {t("admin.common.advancedEditing")}
             </h2>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              Edit additional options in Sanity Studio.
+              {t("admin.common.advancedEditingProductDesc")}
             </p>
             <Link
               href={`/studio/structure/product;${handle.documentId}`}
               target="_blank"
               className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:text-zinc-600 dark:text-zinc-100 dark:hover:text-zinc-300"
             >
-              Open in Studio
+              {t("admin.common.openInStudio")}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -498,6 +547,7 @@ interface PageProps {
 
 export default function ProductDetailPage({ params }: PageProps) {
   const { id } = use(params);
+  const { t } = useTranslation();
 
   const handle: DocumentHandle = {
     documentId: id,
@@ -512,7 +562,7 @@ export default function ProductDetailPage({ params }: PageProps) {
         className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to Inventory
+        {t("admin.productEditor.backToInventory")}
       </Link>
 
       {/* Product Detail */}

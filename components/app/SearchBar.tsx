@@ -3,8 +3,10 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { useTranslation } from "@/lib/i18n/context";
 
 export function SearchBar() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
@@ -17,18 +19,18 @@ export function SearchBar() {
     } else {
       params.delete("q");
     }
-    router.push(`/?${params.toString()}`);
+    router.push(`/products?${params.toString()}`);
   };
 
   return (
     <form onSubmit={handleSubmit} className="relative w-full max-w-md">
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+      <Search className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
       <input
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search skincare products..."
-        className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-sm outline-none transition-all placeholder:text-zinc-400 focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-400/20 dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-500 dark:focus:border-emerald-500 dark:focus:bg-zinc-900 dark:focus:ring-emerald-500/20"
+        placeholder={t("common.search")}
+        className="h-9 w-full border-b border-zinc-200 bg-transparent pl-6 pr-4 text-sm outline-none transition-colors placeholder:text-zinc-400 focus:border-emerald-700 dark:border-zinc-700 dark:placeholder:text-zinc-500 dark:focus:border-emerald-400"
       />
     </form>
   );

@@ -51,8 +51,8 @@ export function SellerRegistrationForm() {
   if (success) {
     return (
       <div className="flex flex-col items-center py-8 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/50">
-          <CheckCircle className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
+          <CheckCircle className="h-8 w-8 text-zinc-600 dark:text-zinc-400" />
         </div>
         <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
           Application Submitted!
@@ -125,7 +125,7 @@ export function SellerRegistrationForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="w-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+        className="w-full"
       >
         {isSubmitting ? (
           <>

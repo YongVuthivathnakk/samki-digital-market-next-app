@@ -7,6 +7,7 @@ import { QrCode, Package, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { useCartActions } from "@/lib/store/cart-store-provider";
+import { useTranslation, useCurrency } from "@/lib/i18n/context";
 
 interface SuccessClientProps {
   session: {
@@ -32,6 +33,8 @@ interface SuccessClientProps {
 
 export function SuccessClient({ session }: SuccessClientProps) {
   const { clearCart } = useCartActions();
+  const { t } = useTranslation();
+  const { currency } = useCurrency();
   const bakongQrUrl =
     session.seller?.bakongQrImageUrl || process.env.NEXT_PUBLIC_BAKONG_QR_IMAGE_URL;
   const bakongAccount =
@@ -45,9 +48,9 @@ export function SuccessClient({ session }: SuccessClientProps) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="text-center">
-        <QrCode className="mx-auto h-16 w-16 text-emerald-500" />
+        <QrCode className="mx-auto h-16 w-16 text-zinc-400" />
         <h1 className="mt-4 text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-          Complete Your Bakong Payment
+          {t("payment.title")}
         </h1>
         <p className="mt-2 text-zinc-600 dark:text-zinc-400">
           Your order is reserved and waiting for payment verification. We&apos;ll
@@ -66,19 +69,19 @@ export function SuccessClient({ session }: SuccessClientProps) {
       </div>
 
       {/* Payment Instructions */}
-      <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900/40 dark:bg-emerald-950/20">
-        <h2 className="font-semibold text-emerald-900 dark:text-emerald-100">
-          How to Pay
+      <div className="mt-8 rounded-lg border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
+          {t("payment.instructions")}
         </h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-emerald-800 dark:text-emerald-200">
-          <li>Open your banking app or Bakong app and scan the QR code below.</li>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
+          <li>{t("payment.step1")}</li>
           <li>
-            Transfer the exact amount: <span className="font-semibold">{formatPrice(session.amountTotal ?? 0)}</span>
+            {t("payment.step2")}: <span className="font-semibold">{formatPrice(session.amountTotal ?? 0, currency)}</span>
           </li>
           <li>
-            Use this order number in your transfer note: <span className="font-semibold">{session.orderNumber ?? session.id}</span>
+            {t("payment.step3")}: <span className="font-semibold">{session.orderNumber ?? session.id}</span>
           </li>
-          <li>After payment, contact support/admin to submit payment proof (Phase 2 will automate this).</li>
+          <li>{t("payment.step4")}</li>
         </ol>
       </div>
 
@@ -131,7 +134,7 @@ export function SuccessClient({ session }: SuccessClientProps) {
                     {item.name} x {item.quantity}
                   </span>
                   <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {formatPrice(item.amount)}
+                    {formatPrice(item.amount, currency)}
                   </span>
                 </div>
               ))}
@@ -142,7 +145,7 @@ export function SuccessClient({ session }: SuccessClientProps) {
             <div className="flex justify-between text-base font-semibold">
               <span className="text-zinc-900 dark:text-zinc-100">Total</span>
               <span className="text-zinc-900 dark:text-zinc-100">
-                {formatPrice(session.amountTotal ?? 0)}
+                {formatPrice(session.amountTotal ?? 0, currency)}
               </span>
             </div>
           </div>
@@ -170,12 +173,12 @@ export function SuccessClient({ session }: SuccessClientProps) {
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Button asChild variant="outline">
           <Link href="/orders">
-            View Your Orders
+            {t("orders.viewOrder")}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
         <Button asChild>
-          <Link href="/">Continue Shopping</Link>
+          <Link href="/">{t("common.continueShopping")}</Link>
         </Button>
       </div>
     </div>

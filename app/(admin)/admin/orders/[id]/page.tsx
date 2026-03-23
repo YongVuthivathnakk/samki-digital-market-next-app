@@ -21,6 +21,7 @@ import {
 } from "@/components/admin";
 import { PaymentReviewActions } from "@/components/admin/PaymentReviewActions";
 import { formatPrice, formatDate } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface OrderDetailProjection {
   orderNumber: string;
@@ -60,6 +61,7 @@ interface OrderDetailProjection {
 }
 
 function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
+  const { t } = useTranslation();
   const { data } = useDocumentProjection<OrderDetailProjection>({
     ...handle,
     projection: `{
@@ -103,7 +105,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
   if (!data) {
     return (
       <div className="py-16 text-center">
-        <p className="text-zinc-500">Order not found</p>
+        <p className="text-zinc-500">{t("admin.orderDetail.notFound")}</p>
       </div>
     );
   }
@@ -114,7 +116,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 sm:text-2xl">
-            Order {data.orderNumber}
+            {t("admin.orderDetail.title", { orderNumber: data.orderNumber })}
           </h1>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             {formatDate(data.createdAt, "datetime")}
@@ -125,7 +127,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="flex items-center gap-3">
             <span className="text-sm text-zinc-500 dark:text-zinc-400">
-              Status:
+              {t("admin.orderDetail.status")}
             </span>
             <Suspense fallback={<Skeleton className="h-10 w-[140px]" />}>
               <StatusSelect {...handle} />
@@ -148,7 +150,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
           <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
             <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800 sm:px-6 sm:py-4">
               <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                Items ({data.items?.length ?? 0})
+                {t("admin.orderDetail.items", { count: String(data.items?.length ?? 0) })}
               </h2>
             </div>
             <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -179,7 +181,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
                     <div>
                       <div className="flex items-start gap-2">
                         <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 sm:text-base">
-                          {item.product?.name ?? "Unknown Product"}
+                          {item.product?.name ?? t("admin.orderDetail.unknownProduct")}
                         </span>
                         {item.product?.slug && (
                           <Link
@@ -214,12 +216,12 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Order Summary */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-              Order Summary
+              {t("admin.orderDetail.orderSummary")}
             </h2>
             <div className="mt-4 space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-zinc-500 dark:text-zinc-400">
-                  Subtotal
+                  {t("admin.orderDetail.subtotal")}
                 </span>
                 <span className="text-zinc-900 dark:text-zinc-100">
                   {formatPrice(data.total)}
@@ -228,7 +230,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
               <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
                 <div className="flex justify-between font-semibold">
                   <span className="text-zinc-900 dark:text-zinc-100">
-                    Total
+                    {t("admin.orderDetail.total")}
                   </span>
                   <span className="text-zinc-900 dark:text-zinc-100">
                     {formatPrice(data.total)}
@@ -246,7 +248,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
             <div className="flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-zinc-400" />
               <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                Customer
+                {t("admin.orderDetail.customer")}
               </h2>
             </div>
             <div className="mt-4 space-y-2 text-sm">
@@ -255,33 +257,33 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
               </p>
               {data.stripePaymentId && (
                 <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
-                  Payment: {data.stripePaymentId}
+                  {t("admin.orderDetail.payment")} {data.stripePaymentId}
                 </p>
               )}
               {data.paymentReference && (
                 <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
-                  Reference: {data.paymentReference}
+                  {t("admin.orderDetail.reference")} {data.paymentReference}
                 </p>
               )}
               {data.paymentSubmittedAt && (
                 <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
-                  Submitted: {formatDate(data.paymentSubmittedAt, "datetime")}
+                  {t("admin.orderDetail.submitted")} {formatDate(data.paymentSubmittedAt, "datetime")}
                 </p>
               )}
               {data.paymentVerifiedAt && (
                 <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
-                  Verified: {formatDate(data.paymentVerifiedAt, "datetime")}
+                  {t("admin.orderDetail.verified")} {formatDate(data.paymentVerifiedAt, "datetime")}
                 </p>
               )}
               {data.paymentVerificationNote && (
                 <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
-                  Note: {data.paymentVerificationNote}
+                  {t("admin.orderDetail.note")} {data.paymentVerificationNote}
                 </p>
               )}
               {data.paymentProofImageUrl && (
                 <Button asChild variant="outline" size="sm" className="w-full">
                   <Link href={data.paymentProofImageUrl} target="_blank">
-                    Open Payment Proof
+                    {t("admin.orderDetail.openPaymentProof")}
                     <ExternalLink className="ml-2 h-3.5 w-3.5" />
                   </Link>
                 </Button>
@@ -297,7 +299,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
               <div className="flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-zinc-400" />
                 <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                  Shipping Address
+                  {t("admin.orderDetail.shippingAddress")}
                 </h2>
               </div>
               <Edit2 className="h-4 w-4 text-zinc-400" />
@@ -320,17 +322,17 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
           {/* Studio Link */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
             <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
-              Advanced Editing
+              {t("admin.common.advancedEditing")}
             </h2>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              For additional changes, edit this order in Sanity Studio.
+              {t("admin.common.advancedEditingDesc")}
             </p>
             <Link
               href={`/studio/structure/order;${handle.documentId}`}
               target="_blank"
               className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:text-zinc-600 dark:text-zinc-100 dark:hover:text-zinc-300"
             >
-              Open in Studio
+              {t("admin.common.openInStudio")}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -371,6 +373,7 @@ interface PageProps {
 
 export default function OrderDetailPage({ params }: PageProps) {
   const { id } = use(params);
+  const { t } = useTranslation();
 
   const handle: DocumentHandle = {
     documentId: id,
@@ -385,7 +388,7 @@ export default function OrderDetailPage({ params }: PageProps) {
         className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to Orders
+        {t("admin.orderDetail.backToOrders")}
       </Link>
 
       {/* Order Detail */}

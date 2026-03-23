@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface SanityImageAsset {
   _type: "image";
@@ -42,6 +43,7 @@ function ImageUploaderContent(handle: DocumentHandle) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
 
   const client = useClient({ apiVersion: "2024-01-01" });
   const { data: images } = useDocument({ ...handle, path: "images" });
@@ -54,14 +56,14 @@ function ImageUploaderContent(handle: DocumentHandle) {
     if (!files || files.length === 0) return;
 
     setIsUploading(true);
-    setUploadProgress(`Uploading ${files.length} image(s)...`);
+    setUploadProgress(t("admin.images.uploading", { n: String(files.length) }));
 
     try {
       const newImages: SanityImageAsset[] = [];
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        setUploadProgress(`Uploading ${i + 1} of ${files.length}...`);
+        setUploadProgress(t("admin.images.uploadingOf", { i: String(i + 1), n: String(files.length) }));
 
         // Upload the asset to Sanity
         const asset = await client.assets.upload("image", file, {
@@ -86,7 +88,7 @@ function ImageUploaderContent(handle: DocumentHandle) {
       setUploadProgress(null);
     } catch (error) {
       console.error("Upload failed:", error);
-      setUploadProgress("Upload failed. Please try again.");
+      setUploadProgress(t("admin.images.uploadFailed"));
       setTimeout(() => setUploadProgress(null), 3000);
     } finally {
       setIsUploading(false);
@@ -141,7 +143,7 @@ function ImageUploaderContent(handle: DocumentHandle) {
           ) : (
             <>
               <Upload className="mr-2 h-4 w-4" />
-              Upload Images
+              {t("admin.images.upload")}
             </>
           )}
         </Button>
@@ -168,17 +170,17 @@ function ImageUploaderContent(handle: DocumentHandle) {
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-zinc-200 py-8 dark:border-zinc-700">
           <ImageIcon className="mb-2 h-10 w-10 text-zinc-400" />
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            No images uploaded
+            {t("admin.images.noImages")}
           </p>
           <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            Click upload to add product images
+            {t("admin.images.clickToUpload")}
           </p>
         </div>
       )}
 
       {currentImages.length > 0 && (
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          First image is the main product image. Drag to reorder.
+          {t("admin.images.mainImageHint")}
         </p>
       )}
     </div>

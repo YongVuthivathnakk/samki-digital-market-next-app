@@ -22,6 +22,7 @@ import {
   useProductSearchFilter,
   ProductTableHeader,
 } from "@/components/admin";
+import { useTranslation } from "@/lib/i18n/context";
 
 interface ProductListContentProps {
   filter?: string;
@@ -34,6 +35,7 @@ function ProductListContent({
   onCreateProduct,
   isCreating,
 }: ProductListContentProps) {
+  const { t } = useTranslation();
   const {
     data: products,
     hasMore,
@@ -53,16 +55,16 @@ function ProductListContent({
     return (
       <EmptyState
         icon={Package}
-        title={filter ? "No products found" : "No products yet"}
+        title={filter ? t("admin.inventory.noSearchResults") : t("admin.inventory.empty")}
         description={
           filter
-            ? "Try adjusting your search terms."
-            : "Get started by adding your first product."
+            ? t("admin.inventory.noSearchResultsDesc")
+            : t("admin.inventory.emptyDesc")
         }
         action={
           !filter
             ? {
-                label: "Add Product",
+                label: t("admin.inventory.addProduct"),
                 onClick: onCreateProduct,
                 disabled: isCreating,
                 icon: isCreating ? Loader2 : Plus,
@@ -93,7 +95,7 @@ function ProductListContent({
             onClick={() => loadMore()}
             disabled={isPending}
           >
-            {isPending ? "Loading..." : "Load More"}
+            {isPending ? t("common.loading") : t("admin.common.loadMore")}
           </Button>
         </div>
       )}
@@ -122,6 +124,7 @@ function InventoryContent() {
   const [isPending, startTransition] = useTransition();
   const sellerId = useSellerId();
   const { filter: searchFilter, isSearching } = useProductSearchFilter(searchQuery);
+  const { t } = useTranslation();
 
   // Combine seller filter with search filter
   const sellerFilter = `seller._ref == "${sellerId}"`;
@@ -158,11 +161,11 @@ function InventoryContent() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-emerald-900 dark:text-emerald-100 sm:text-3xl">
-            My Products
+          <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 sm:text-3xl">
+            {t("admin.inventory.title")}
           </h1>
-          <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-400 sm:text-base">
-            Manage your product stock and pricing
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 sm:text-base">
+            {t("admin.inventory.subtitle")}
           </p>
         </div>
         <Button
@@ -175,13 +178,13 @@ function InventoryContent() {
           ) : (
             <Plus className="mr-2 h-4 w-4" />
           )}
-          New Product
+          {t("admin.dashboard.newProduct")}
         </Button>
       </div>
 
       {/* Search */}
       <AdminSearch
-        placeholder="Search products..."
+        placeholder={t("admin.inventory.searchPlaceholder")}
         value={searchQuery}
         onChange={setSearchQuery}
         className="w-full sm:max-w-sm"
