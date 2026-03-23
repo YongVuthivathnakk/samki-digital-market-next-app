@@ -4,6 +4,7 @@ import { Suspense, use } from "react";
 import Link from "next/link";
 import {
   useDocument,
+  useDocuments,
   useEditDocument,
   useDocumentProjection,
   type DocumentHandle,
@@ -209,6 +210,55 @@ function FeaturedEditor(handle: DocumentHandle) {
   );
 }
 
+interface CategoryProjection {
+  title: string | null;
+}
+
+function CategorySelectItem(handle: DocumentHandle) {
+  const { data } = useDocumentProjection<CategoryProjection>({
+    ...handle,
+    projection: `{ title }`,
+  });
+
+  return (
+    <SelectItem key={handle.documentId} value={handle.documentId}>
+      {data?.title ?? handle.documentId}
+    </SelectItem>
+  );
+}
+
+function CategoryEditor(handle: DocumentHandle) {
+  const { data: category } = useDocument({ ...handle, path: "category" });
+  const editCategory = useEditDocument({ ...handle, path: "category" });
+  const { data: categories } = useDocuments({
+    documentType: "category",
+    orderings: [{ field: "title", direction: "asc" }],
+  });
+
+  const currentRef = (category as { _ref?: string })?._ref ?? "";
+
+  return (
+    <Select
+      value={currentRef}
+      onValueChange={(value) =>
+        editCategory({ _type: "reference", _ref: value })
+      }
+    >
+      <SelectTrigger>
+        <SelectValue placeholder="Select category" />
+      </SelectTrigger>
+      <SelectContent>
+        {categories?.map((categoryHandle) => (
+          <CategorySelectItem
+            key={categoryHandle.documentId}
+            {...categoryHandle}
+          />
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 
 
 interface ProductSlugProjection {
@@ -290,6 +340,12 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
                 <Label htmlFor="description">Description</Label>
                 <Suspense fallback={<Skeleton className="h-24" />}>
                   <DescriptionEditor {...handle} />
+                </Suspense>
+              </div>
+              <div className="space-y-2">
+                <Label>Category</Label>
+                <Suspense fallback={<Skeleton className="h-10" />}>
+                  <CategoryEditor {...handle} />
                 </Suspense>
               </div>
             </div>
@@ -394,7 +450,7 @@ function ProductDetailContent({ handle }: { handle: DocumentHandle }) {
               Advanced Editing
             </h2>
             <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              Set category and other options in Sanity Studio.
+              Edit additional options in Sanity Studio.
             </p>
             <Link
               href={`/studio/structure/product;${handle.documentId}`}

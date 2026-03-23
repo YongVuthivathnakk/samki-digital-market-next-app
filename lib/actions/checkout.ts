@@ -1,18 +1,8 @@
 "use server";
 
 import { auth, currentUser } from "@clerk/nextjs/server";
-import Stripe from "stripe";
-import { client } from "@/sanity/lib/client";
+import { client, writeClient } from "@/sanity/lib/client";
 import { PRODUCTS_BY_IDS_QUERY } from "@/lib/sanity/queries/products";
-import { getOrCreateStripeCustomer } from "@/lib/actions/customer";
-
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error("STRIPE_SECRET_KEY is not defined");
-}
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2026-02-25.clover",
-});
 
 // Types
 interface CartItem {
@@ -29,9 +19,13 @@ interface CheckoutResult {
   error?: string;
 }
 
+function generateOrderNumber() {
+  return `ORD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+}
+
 /**
- * Creates a Stripe Checkout Session from cart items
- * Validates stock and prices against Sanity before creating session
+ * Creates a pending order for manual Bakong transfer
+ * Validates stock and prices against Sanity before creating order
  */
 export async function createCheckoutSession(
   items: CartItem[]
@@ -92,113 +86,68 @@ export async function createCheckoutSession(
       return { success: false, error: validationErrors.join(". ") };
     }
 
-    // 5. Create Stripe line items with validated prices
-    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] =
-      validatedItems.map(({ product, quantity }) => ({
-        price_data: {
-          currency: "usd",
-          product_data: {
-            name: product.name ?? "Product",
-            images: product.image?.asset?.url ? [product.image.asset.url] : [],
-            metadata: {
-              productId: product._id,
-            },
-          },
-          unit_amount: Math.round((product.price ?? 0) * 100), // Convert to pence
-        },
-        quantity,
-      }));
+    const sellerIds = Array.from(
+      new Set(validatedItems.map((item) => item.product.seller?._id).filter(Boolean))
+    );
 
-    // 6. Get or create Stripe customer
+    if (sellerIds.length !== 1) {
+      return {
+        success: false,
+        error:
+          "Your cart contains products from multiple sellers. Please checkout one seller at a time.",
+      };
+    }
+
+    const seller = validatedItems[0].product.seller;
+
+    if (!seller?._id) {
+      return {
+        success: false,
+        error: "Seller payment details are missing for one or more products.",
+      };
+    }
+
+    // 5. Build order details
     const userEmail = user.emailAddresses[0]?.emailAddress ?? "";
-    const userName =
-      `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || userEmail;
+    const orderItems = validatedItems.map(({ product, quantity }, index) => ({
+      _key: `item-${index}`,
+      product: {
+        _type: "reference" as const,
+        _ref: product._id,
+      },
+      quantity,
+      priceAtPurchase: Number(product.price ?? 0),
+    }));
+    const total = orderItems.reduce(
+      (sum, item) => sum + item.priceAtPurchase * item.quantity,
+      0,
+    );
 
-    const { stripeCustomerId, sanityCustomerId } =
-      await getOrCreateStripeCustomer(userEmail, userName, userId);
-
-    // 7. Prepare metadata for webhook
-    const metadata = {
+    const order = await writeClient.create({
+      _type: "order",
+      orderNumber: generateOrderNumber(),
       clerkUserId: userId,
-      userEmail,
-      sanityCustomerId,
-      productIds: validatedItems.map((i) => i.product._id).join(","),
-      quantities: validatedItems.map((i) => i.quantity).join(","),
-    };
+      email: userEmail,
+      seller: {
+        _type: "reference",
+        _ref: seller._id,
+      },
+      items: orderItems,
+      total,
+      status: "pending_payment",
+      paymentMethod: "bakong_manual",
+      createdAt: new Date().toISOString(),
+    });
 
-    // 8. Create Stripe Checkout Session
-    // Priority: NEXT_PUBLIC_BASE_URL > Vercel URL > localhost
     const baseUrl =
       process.env.NEXT_PUBLIC_BASE_URL ||
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
       "http://localhost:3000";
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      payment_method_types: ["card"],
-      line_items: lineItems,
-      customer: stripeCustomerId,
-      shipping_address_collection: {
-        allowed_countries: [
-          "GB", // United Kingdom
-          "US", // United States
-          "CA", // Canada
-          "AU", // Australia
-          "NZ", // New Zealand
-          "IE", // Ireland
-          "DE", // Germany
-          "FR", // France
-          "ES", // Spain
-          "IT", // Italy
-          "NL", // Netherlands
-          "BE", // Belgium
-          "AT", // Austria
-          "CH", // Switzerland
-          "SE", // Sweden
-          "NO", // Norway
-          "DK", // Denmark
-          "FI", // Finland
-          "PT", // Portugal
-          "PL", // Poland
-          "CZ", // Czech Republic
-          "GR", // Greece
-          "HU", // Hungary
-          "RO", // Romania
-          "BG", // Bulgaria
-          "HR", // Croatia
-          "SI", // Slovenia
-          "SK", // Slovakia
-          "LT", // Lithuania
-          "LV", // Latvia
-          "EE", // Estonia
-          "LU", // Luxembourg
-          "MT", // Malta
-          "CY", // Cyprus
-          "JP", // Japan
-          "SG", // Singapore
-          "HK", // Hong Kong
-          "KR", // South Korea
-          "TW", // Taiwan
-          "MY", // Malaysia
-          "TH", // Thailand
-          "IN", // India
-          "AE", // United Arab Emirates
-          "SA", // Saudi Arabia
-          "IL", // Israel
-          "ZA", // South Africa
-          "BR", // Brazil
-          "MX", // Mexico
-          "AR", // Argentina
-          "CL", // Chile
-          "CO", // Colombia
-        ],
-      },
-      metadata,
-      success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/checkout`,
-    });
-
-    return { success: true, url: session.url ?? undefined };
+    return {
+      success: true,
+      url: `${baseUrl}/checkout/success?order_id=${order._id}`,
+    };
   } catch (error) {
     console.error("Checkout error:", error);
     return {
@@ -209,7 +158,7 @@ export async function createCheckoutSession(
 }
 
 /**
- * Retrieves a checkout session by ID (for success page)
+ * Retrieves a pending order by ID (for success page)
  */
 export async function getCheckoutSession(sessionId: string) {
   try {
@@ -219,29 +168,51 @@ export async function getCheckoutSession(sessionId: string) {
       return { success: false, error: "Not authenticated" };
     }
 
-    const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ["line_items", "customer_details"],
-    });
+    const order = await client.fetch(
+      `*[_type == "order" && _id == $orderId][0]{
+        _id,
+        orderNumber,
+        clerkUserId,
+        email,
+        total,
+        status,
+        paymentMethod,
+        seller->{
+          _id,
+          storeName,
+          bakongAccountName,
+          bakongQrImageUrl
+        },
+        items[]{
+          quantity,
+          priceAtPurchase,
+          "name": product->name
+        }
+      }`,
+      { orderId: sessionId }
+    );
 
-    // Verify the session belongs to this user
-    if (session.metadata?.clerkUserId !== userId) {
+    if (!order || order.clerkUserId !== userId) {
       return { success: false, error: "Session not found" };
     }
 
     return {
       success: true,
       session: {
-        id: session.id,
-        customerEmail: session.customer_details?.email,
-        customerName: session.customer_details?.name,
-        amountTotal: session.amount_total,
-        paymentStatus: session.payment_status,
-        shippingAddress: session.customer_details?.address,
-        lineItems: session.line_items?.data.map((item) => ({
-          name: item.description,
-          quantity: item.quantity,
-          amount: item.amount_total,
-        })),
+        id: order._id,
+        orderNumber: order.orderNumber,
+        customerEmail: order.email,
+        amountTotal: order.total,
+        paymentStatus: order.status,
+        paymentMethod: order.paymentMethod,
+        seller: order.seller,
+        lineItems: (order.items ?? []).map(
+          (item: { name?: string; quantity?: number; priceAtPurchase?: number }) => ({
+            name: item.name,
+            quantity: item.quantity,
+            amount: (item.priceAtPurchase ?? 0) * (item.quantity ?? 1),
+          }),
+        ),
       },
     };
   } catch (error) {

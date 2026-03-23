@@ -12,12 +12,14 @@ import {
   Edit2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import {
   StatusSelect,
   AddressEditor,
   PublishButton,
   RevertButton,
 } from "@/components/admin";
+import { PaymentReviewActions } from "@/components/admin/PaymentReviewActions";
 import { formatPrice, formatDate } from "@/lib/utils";
 
 interface OrderDetailProjection {
@@ -27,6 +29,11 @@ interface OrderDetailProjection {
   status: string;
   createdAt: string;
   stripePaymentId: string | null;
+  paymentReference: string | null;
+  paymentProofImageUrl: string | null;
+  paymentSubmittedAt: string | null;
+  paymentVerifiedAt: string | null;
+  paymentVerificationNote: string | null;
   address: {
     name: string;
     line1: string;
@@ -62,6 +69,11 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
       status,
       createdAt,
       stripePaymentId,
+      paymentReference,
+      paymentProofImageUrl,
+      paymentSubmittedAt,
+      paymentVerifiedAt,
+      paymentVerificationNote,
       address{
         name,
         line1,
@@ -246,8 +258,38 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
                   Payment: {data.stripePaymentId}
                 </p>
               )}
+              {data.paymentReference && (
+                <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
+                  Reference: {data.paymentReference}
+                </p>
+              )}
+              {data.paymentSubmittedAt && (
+                <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
+                  Submitted: {formatDate(data.paymentSubmittedAt, "datetime")}
+                </p>
+              )}
+              {data.paymentVerifiedAt && (
+                <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
+                  Verified: {formatDate(data.paymentVerifiedAt, "datetime")}
+                </p>
+              )}
+              {data.paymentVerificationNote && (
+                <p className="break-all text-xs text-zinc-500 dark:text-zinc-400">
+                  Note: {data.paymentVerificationNote}
+                </p>
+              )}
+              {data.paymentProofImageUrl && (
+                <Button asChild variant="outline" size="sm" className="w-full">
+                  <Link href={data.paymentProofImageUrl} target="_blank">
+                    Open Payment Proof
+                    <ExternalLink className="ml-2 h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
+
+          <PaymentReviewActions orderId={handle.documentId} status={data.status} />
 
           {/* Editable Shipping Address */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">

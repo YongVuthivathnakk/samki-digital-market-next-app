@@ -4,6 +4,7 @@ import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 import { ArrowLeft, CreditCard, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { PaymentProofForm } from "@/components/app/PaymentProofForm";
 import { sanityFetch } from "@/sanity/lib/live";
 import { ORDER_BY_ID_QUERY } from "@/lib/sanity/queries/orders";
 import { getOrderStatus } from "@/lib/constants/orderStatus";
@@ -72,7 +73,16 @@ export default async function OrderDetailPage({ params }: OrderPageProps) {
               </h2>
             </div>
             <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {order.items?.map((item) => (
+              {order.items?.map((item: {
+                _key: string;
+                quantity: number | null;
+                priceAtPurchase: number | null;
+                product: {
+                  name: string | null;
+                  slug: string | null;
+                  image: { asset: { url: string | null } | null } | null;
+                } | null;
+              }) => (
                 <div key={item._key} className="flex gap-4 px-6 py-4">
                   {/* Image */}
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-800">
@@ -200,8 +210,23 @@ export default async function OrderDetailPage({ params }: OrderPageProps) {
                   </p>
                 </div>
               )}
+              {order.paymentReference && (
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-light tracking-wide">Reference</p>
+                  <p className="min-w-0 truncate text-sm text-zinc-900 dark:text-zinc-100">
+                    {order.paymentReference}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
+
+          <PaymentProofForm
+            orderId={order._id}
+            status={order.status ?? "pending_payment"}
+            paymentReference={order.paymentReference}
+            paymentProofImageUrl={order.paymentProofImageUrl}
+          />
         </div>
       </div>
     </div>

@@ -32,12 +32,18 @@ export type Order = {
     _key: string;
   }>;
   total?: number;
-  status?: "paid" | "shipped" | "delivered" | "cancelled";
+  status?: "pending_payment" | "payment_submitted" | "paid" | "shipped" | "delivered" | "cancelled";
   customer?: {
     _ref: string;
     _type: "reference";
     _weak?: boolean;
     [internalGroqTypeReferenceTo]?: "customer";
+  };
+  seller?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "seller";
   };
   clerkUserId?: string;
   email?: string;
@@ -50,6 +56,12 @@ export type Order = {
     country?: string;
   };
   stripePaymentId?: string;
+  paymentMethod?: "bakong_manual" | "stripe_card";
+  paymentReference?: string;
+  paymentProofImageUrl?: string;
+  paymentSubmittedAt?: string;
+  paymentVerifiedAt?: string;
+  paymentVerificationNote?: string;
   createdAt?: string;
 };
 
@@ -137,6 +149,8 @@ export type Seller = {
     _type: "image";
   };
   stripeAccountId?: string;
+  bakongAccountName?: string;
+  bakongQrImageUrl?: string;
   isApproved?: boolean;
   createdAt?: string;
 };
@@ -339,14 +353,14 @@ export type ORDERS_BY_USER_QUERYResult = Array<{
   _id: string;
   orderNumber: string | null;
   total: number | null;
-  status: "cancelled" | "delivered" | "paid" | "shipped" | null;
+  status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   createdAt: string | null;
   itemCount: number | null;
   itemNames: Array<string | null> | null;
   itemImages: Array<string | null> | null;
 }>;
 // Variable: ORDER_BY_ID_QUERY
-// Query: *[  _type == "order"  && _id == $id][0] {  _id,  orderNumber,  clerkUserId,  email,  items[]{    _key,    quantity,    priceAtPurchase,    product->{      _id,      name,      "slug": slug.current,      "image": images[0]{        asset->{          _id,          url        }      }    }  },  total,  status,  address{    name,    line1,    line2,    city,    postcode,    country  },  stripePaymentId,  createdAt}
+// Query: *[  _type == "order"  && _id == $id][0] {  _id,  orderNumber,  clerkUserId,  email,  items[]{    _key,    quantity,    priceAtPurchase,    product->{      _id,      name,      "slug": slug.current,      "image": images[0]{        asset->{          _id,          url        }      }    }  },  total,  status,  address{    name,    line1,    line2,    city,    postcode,    country  },  stripePaymentId,  paymentMethod,  paymentReference,  paymentProofImageUrl,  paymentSubmittedAt,  paymentVerifiedAt,  paymentVerificationNote,  createdAt}
 export type ORDER_BY_ID_QUERYResult = {
   _id: string;
   orderNumber: string | null;
@@ -369,7 +383,7 @@ export type ORDER_BY_ID_QUERYResult = {
     } | null;
   }> | null;
   total: number | null;
-  status: "cancelled" | "delivered" | "paid" | "shipped" | null;
+  status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   address: {
     name: string | null;
     line1: string | null;
@@ -379,6 +393,12 @@ export type ORDER_BY_ID_QUERYResult = {
     country: string | null;
   } | null;
   stripePaymentId: string | null;
+  paymentMethod: "bakong_manual" | "stripe_card" | null;
+  paymentReference: string | null;
+  paymentProofImageUrl: string | null;
+  paymentSubmittedAt: string | null;
+  paymentVerifiedAt: string | null;
+  paymentVerificationNote: string | null;
   createdAt: string | null;
 } | null;
 // Variable: RECENT_ORDERS_QUERY
@@ -388,7 +408,7 @@ export type RECENT_ORDERS_QUERYResult = Array<{
   orderNumber: string | null;
   email: string | null;
   total: number | null;
-  status: "cancelled" | "delivered" | "paid" | "shipped" | null;
+  status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   createdAt: string | null;
 }>;
 // Variable: ORDER_BY_STRIPE_PAYMENT_ID_QUERY
@@ -657,7 +677,7 @@ export type FILTER_PRODUCTS_BY_RELEVANCE_QUERYResult = Array<{
   stock: number | null;
 }>;
 // Variable: PRODUCTS_BY_IDS_QUERY
-// Query: *[  _type == "product"  && _id in $ids] {  _id,  name,  "slug": slug.current,  price,  "image": images[0]{    asset->{      _id,      url    },    hotspot  },  stock}
+// Query: *[  _type == "product"  && _id in $ids] {  _id,  name,  "slug": slug.current,  price,  "image": images[0]{    asset->{      _id,      url    },    hotspot  },  stock,  seller->{    _id,    storeName,    bakongAccountName,    bakongQrImageUrl  }}
 export type PRODUCTS_BY_IDS_QUERYResult = Array<{
   _id: string;
   name: string | null;
@@ -671,6 +691,12 @@ export type PRODUCTS_BY_IDS_QUERYResult = Array<{
     hotspot: SanityImageHotspot | null;
   } | null;
   stock: number | null;
+  seller: {
+    _id: string;
+    storeName: string | null;
+    bakongAccountName: string | null;
+    bakongQrImageUrl: string | null;
+  } | null;
 }>;
 // Variable: LOW_STOCK_PRODUCTS_QUERY
 // Query: *[  _type == "product"  && stock > 0  && stock <= 5] | order(stock asc) {  _id,  name,  "slug": slug.current,  stock,  "image": images[0]{    asset->{      _id,      url    }  }}
@@ -822,7 +848,7 @@ export type ORDERS_LAST_7_DAYS_QUERYResult = Array<{
   _id: string;
   orderNumber: string | null;
   total: number | null;
-  status: "cancelled" | "delivered" | "paid" | "shipped" | null;
+  status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   createdAt: string | null;
   itemCount: number | null;
   items: Array<{
@@ -875,6 +901,65 @@ export type REVENUE_BY_PERIOD_QUERYResult = {
   currentOrderCount: number;
   previousOrderCount: number;
 };
+// Variable: SELLER_ORDERS_LAST_7_DAYS_QUERY
+// Query: *[  _type == "order"  && createdAt >= $startDate  && !(_id in path("drafts.**"))  && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0] | order(createdAt desc) {  _id,  orderNumber,  total,  status,  createdAt,  "itemCount": count(items),  items[]{    quantity,    priceAtPurchase,    "productName": product->name,    "productId": product->_id  }}
+export type SELLER_ORDERS_LAST_7_DAYS_QUERYResult = Array<{
+  _id: string;
+  orderNumber: string | null;
+  total: number | null;
+  status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
+  createdAt: string | null;
+  itemCount: number | null;
+  items: Array<{
+    quantity: number | null;
+    priceAtPurchase: number | null;
+    productName: string | null;
+    productId: string | null;
+  }> | null;
+}>;
+// Variable: SELLER_ORDER_STATUS_DISTRIBUTION_QUERY
+// Query: {  "paid": count(*[_type == "order" && status == "paid" && !(_id in path("drafts.**")) && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0]),  "shipped": count(*[_type == "order" && status == "shipped" && !(_id in path("drafts.**")) && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0]),  "delivered": count(*[_type == "order" && status == "delivered" && !(_id in path("drafts.**")) && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0]),  "cancelled": count(*[_type == "order" && status == "cancelled" && !(_id in path("drafts.**")) && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0])}
+export type SELLER_ORDER_STATUS_DISTRIBUTION_QUERYResult = {
+  paid: number;
+  shipped: number;
+  delivered: number;
+  cancelled: number;
+};
+// Variable: SELLER_TOP_SELLING_PRODUCTS_QUERY
+// Query: *[  _type == "order"  && status in ["paid", "shipped", "delivered"]  && !(_id in path("drafts.**"))  && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0] {  items[]{    "productId": product->_id,    "productName": product->name,    "productPrice": product->price,    quantity  }}.items[]
+export type SELLER_TOP_SELLING_PRODUCTS_QUERYResult = Array<{
+  productId: string | null;
+  productName: string | null;
+  productPrice: number | null;
+  quantity: number | null;
+} | null>;
+// Variable: SELLER_PRODUCTS_INVENTORY_QUERY
+// Query: *[_type == "product" && seller._ref == $sellerId] {  _id,  name,  price,  stock,  "category": category->title}
+export type SELLER_PRODUCTS_INVENTORY_QUERYResult = Array<{
+  _id: string;
+  name: string | null;
+  price: number | null;
+  stock: number | null;
+  category: string | null;
+}>;
+// Variable: SELLER_UNFULFILLED_ORDERS_QUERY
+// Query: *[  _type == "order"  && status == "paid"  && !(_id in path("drafts.**"))  && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0] | order(createdAt asc) {  _id,  orderNumber,  total,  createdAt,  email,  "itemCount": count(items)}
+export type SELLER_UNFULFILLED_ORDERS_QUERYResult = Array<{
+  _id: string;
+  orderNumber: string | null;
+  total: number | null;
+  createdAt: string | null;
+  email: string | null;
+  itemCount: number | null;
+}>;
+// Variable: SELLER_REVENUE_BY_PERIOD_QUERY
+// Query: {  "currentPeriod": math::sum(*[    _type == "order"    && status in ["paid", "shipped", "delivered"]    && createdAt >= $currentStart    && !(_id in path("drafts.**"))    && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0  ].total),  "previousPeriod": math::sum(*[    _type == "order"    && status in ["paid", "shipped", "delivered"]    && createdAt >= $previousStart    && createdAt < $currentStart    && !(_id in path("drafts.**"))    && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0  ].total),  "currentOrderCount": count(*[    _type == "order"    && createdAt >= $currentStart    && !(_id in path("drafts.**"))    && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0  ]),  "previousOrderCount": count(*[    _type == "order"    && createdAt >= $previousStart    && createdAt < $currentStart    && !(_id in path("drafts.**"))    && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0  ])}
+export type SELLER_REVENUE_BY_PERIOD_QUERYResult = {
+  currentPeriod: number;
+  previousPeriod: number;
+  currentOrderCount: number;
+  previousOrderCount: number;
+};
 
 // Query TypeMap
 import "@sanity/client";
@@ -885,7 +970,7 @@ declare module "@sanity/client" {
     "*[\n  _type == \"customer\"\n  && email == $email\n][0]{\n  _id,\n  email,\n  name,\n  clerkUserId,\n  stripeCustomerId,\n  createdAt\n}": CUSTOMER_BY_EMAIL_QUERYResult;
     "*[\n  _type == \"customer\"\n  && stripeCustomerId == $stripeCustomerId\n][0]{\n  _id,\n  email,\n  name,\n  clerkUserId,\n  stripeCustomerId,\n  createdAt\n}": CUSTOMER_BY_STRIPE_ID_QUERYResult;
     "*[\n  _type == \"order\"\n  && clerkUserId == $clerkUserId\n] | order(createdAt desc) {\n  _id,\n  orderNumber,\n  total,\n  status,\n  createdAt,\n  \"itemCount\": count(items),\n  \"itemNames\": items[].product->name,\n  \"itemImages\": items[].product->images[0].asset->url\n}": ORDERS_BY_USER_QUERYResult;
-    "*[\n  _type == \"order\"\n  && _id == $id\n][0] {\n  _id,\n  orderNumber,\n  clerkUserId,\n  email,\n  items[]{\n    _key,\n    quantity,\n    priceAtPurchase,\n    product->{\n      _id,\n      name,\n      \"slug\": slug.current,\n      \"image\": images[0]{\n        asset->{\n          _id,\n          url\n        }\n      }\n    }\n  },\n  total,\n  status,\n  address{\n    name,\n    line1,\n    line2,\n    city,\n    postcode,\n    country\n  },\n  stripePaymentId,\n  createdAt\n}": ORDER_BY_ID_QUERYResult;
+    "*[\n  _type == \"order\"\n  && _id == $id\n][0] {\n  _id,\n  orderNumber,\n  clerkUserId,\n  email,\n  items[]{\n    _key,\n    quantity,\n    priceAtPurchase,\n    product->{\n      _id,\n      name,\n      \"slug\": slug.current,\n      \"image\": images[0]{\n        asset->{\n          _id,\n          url\n        }\n      }\n    }\n  },\n  total,\n  status,\n  address{\n    name,\n    line1,\n    line2,\n    city,\n    postcode,\n    country\n  },\n  stripePaymentId,\n  paymentMethod,\n  paymentReference,\n  paymentProofImageUrl,\n  paymentSubmittedAt,\n  paymentVerifiedAt,\n  paymentVerificationNote,\n  createdAt\n}": ORDER_BY_ID_QUERYResult;
     "*[\n  _type == \"order\"\n] | order(createdAt desc) [0...$limit] {\n  _id,\n  orderNumber,\n  email,\n  total,\n  status,\n  createdAt\n}": RECENT_ORDERS_QUERYResult;
     "*[\n  _type == \"order\"\n  && stripePaymentId == $stripePaymentId\n][0]{ _id }": ORDER_BY_STRIPE_PAYMENT_ID_QUERYResult;
     "*[\n  _type == \"product\"\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  description,\n  price,\n  \"images\": images[]{\n    _key,\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  volume,\n  ingredients,\n  stock,\n  featured\n}": ALL_PRODUCTS_QUERYResult;
@@ -897,7 +982,7 @@ declare module "@sanity/client" {
     "*[\n  _type == \"product\"\n  && ($categorySlug == \"\" || category->slug.current == $categorySlug)\n  && ($skinType == \"\" || skinType == $skinType)\n  && ($concern == \"\" || concern == $concern)\n  && ($minPrice == 0 || price >= $minPrice)\n  && ($maxPrice == 0 || price <= $maxPrice)\n  && ($searchQuery == \"\" || name match $searchQuery + \"*\" || description match $searchQuery + \"*\")\n  && ($inStock == false || stock > 0)\n] | order(price asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"images\": images[0...4]{\n    _key,\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  stock\n}": FILTER_PRODUCTS_BY_PRICE_ASC_QUERYResult;
     "*[\n  _type == \"product\"\n  && ($categorySlug == \"\" || category->slug.current == $categorySlug)\n  && ($skinType == \"\" || skinType == $skinType)\n  && ($concern == \"\" || concern == $concern)\n  && ($minPrice == 0 || price >= $minPrice)\n  && ($maxPrice == 0 || price <= $maxPrice)\n  && ($searchQuery == \"\" || name match $searchQuery + \"*\" || description match $searchQuery + \"*\")\n  && ($inStock == false || stock > 0)\n] | order(price desc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"images\": images[0...4]{\n    _key,\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  stock\n}": FILTER_PRODUCTS_BY_PRICE_DESC_QUERYResult;
     "*[\n  _type == \"product\"\n  && ($categorySlug == \"\" || category->slug.current == $categorySlug)\n  && ($skinType == \"\" || skinType == $skinType)\n  && ($concern == \"\" || concern == $concern)\n  && ($minPrice == 0 || price >= $minPrice)\n  && ($maxPrice == 0 || price <= $maxPrice)\n  && ($searchQuery == \"\" || name match $searchQuery + \"*\" || description match $searchQuery + \"*\")\n  && ($inStock == false || stock > 0)\n] | score(\n  boost(name match $searchQuery + \"*\", 3),\n  boost(description match $searchQuery + \"*\", 1)\n) | order(_score desc, name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"images\": images[0...4]{\n    _key,\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  stock\n}": FILTER_PRODUCTS_BY_RELEVANCE_QUERYResult;
-    "*[\n  _type == \"product\"\n  && _id in $ids\n] {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  },\n  stock\n}": PRODUCTS_BY_IDS_QUERYResult;
+    "*[\n  _type == \"product\"\n  && _id in $ids\n] {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  },\n  stock,\n  seller->{\n    _id,\n    storeName,\n    bakongAccountName,\n    bakongQrImageUrl\n  }\n}": PRODUCTS_BY_IDS_QUERYResult;
     "*[\n  _type == \"product\"\n  && stock > 0\n  && stock <= 5\n] | order(stock asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  stock,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    }\n  }\n}": LOW_STOCK_PRODUCTS_QUERYResult;
     "*[\n  _type == \"product\"\n  && stock == 0\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    }\n  }\n}": OUT_OF_STOCK_PRODUCTS_QUERYResult;
     "*[\n  _type == \"product\"\n  && (\n    $searchQuery == \"\"\n    || name match $searchQuery + \"*\"\n    || description match $searchQuery + \"*\"\n    || category->title match $searchQuery + \"*\"\n  )\n  && ($categorySlug == \"\" || category->slug.current == $categorySlug)\n  && ($skinType == \"\" || skinType == $skinType)\n  && ($concern == \"\" || concern == $concern)\n  && ($minPrice == 0 || price >= $minPrice)\n  && ($maxPrice == 0 || price <= $maxPrice)\n] | order(name asc) [0...20] {\n  _id,\n  name,\n  \"slug\": slug.current,\n  description,\n  price,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  volume,\n  ingredients,\n  stock,\n  featured\n}": AI_SEARCH_PRODUCTS_QUERYResult;
@@ -914,5 +999,11 @@ declare module "@sanity/client" {
     "*[_type == \"product\"] {\n  _id,\n  name,\n  price,\n  stock,\n  \"category\": category->title\n}": PRODUCTS_INVENTORY_QUERYResult;
     "*[\n  _type == \"order\"\n  && status == \"paid\"\n  && !(_id in path(\"drafts.**\"))\n] | order(createdAt asc) {\n  _id,\n  orderNumber,\n  total,\n  createdAt,\n  email,\n  \"itemCount\": count(items)\n}": UNFULFILLED_ORDERS_QUERYResult;
     "{\n  \"currentPeriod\": math::sum(*[\n    _type == \"order\"\n    && status in [\"paid\", \"shipped\", \"delivered\"]\n    && createdAt >= $currentStart\n    && !(_id in path(\"drafts.**\"))\n  ].total),\n  \"previousPeriod\": math::sum(*[\n    _type == \"order\"\n    && status in [\"paid\", \"shipped\", \"delivered\"]\n    && createdAt >= $previousStart\n    && createdAt < $currentStart\n    && !(_id in path(\"drafts.**\"))\n  ].total),\n  \"currentOrderCount\": count(*[\n    _type == \"order\"\n    && createdAt >= $currentStart\n    && !(_id in path(\"drafts.**\"))\n  ]),\n  \"previousOrderCount\": count(*[\n    _type == \"order\"\n    && createdAt >= $previousStart\n    && createdAt < $currentStart\n    && !(_id in path(\"drafts.**\"))\n  ])\n}": REVENUE_BY_PERIOD_QUERYResult;
+    "*[\n  _type == \"order\"\n  && createdAt >= $startDate\n  && !(_id in path(\"drafts.**\"))\n  && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n] | order(createdAt desc) {\n  _id,\n  orderNumber,\n  total,\n  status,\n  createdAt,\n  \"itemCount\": count(items),\n  items[]{\n    quantity,\n    priceAtPurchase,\n    \"productName\": product->name,\n    \"productId\": product->_id\n  }\n}": SELLER_ORDERS_LAST_7_DAYS_QUERYResult;
+    "{\n  \"paid\": count(*[_type == \"order\" && status == \"paid\" && !(_id in path(\"drafts.**\")) && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0]),\n  \"shipped\": count(*[_type == \"order\" && status == \"shipped\" && !(_id in path(\"drafts.**\")) && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0]),\n  \"delivered\": count(*[_type == \"order\" && status == \"delivered\" && !(_id in path(\"drafts.**\")) && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0]),\n  \"cancelled\": count(*[_type == \"order\" && status == \"cancelled\" && !(_id in path(\"drafts.**\")) && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0])\n}": SELLER_ORDER_STATUS_DISTRIBUTION_QUERYResult;
+    "*[\n  _type == \"order\"\n  && status in [\"paid\", \"shipped\", \"delivered\"]\n  && !(_id in path(\"drafts.**\"))\n  && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n] {\n  items[]{\n    \"productId\": product->_id,\n    \"productName\": product->name,\n    \"productPrice\": product->price,\n    quantity\n  }\n}.items[]": SELLER_TOP_SELLING_PRODUCTS_QUERYResult;
+    "*[_type == \"product\" && seller._ref == $sellerId] {\n  _id,\n  name,\n  price,\n  stock,\n  \"category\": category->title\n}": SELLER_PRODUCTS_INVENTORY_QUERYResult;
+    "*[\n  _type == \"order\"\n  && status == \"paid\"\n  && !(_id in path(\"drafts.**\"))\n  && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n] | order(createdAt asc) {\n  _id,\n  orderNumber,\n  total,\n  createdAt,\n  email,\n  \"itemCount\": count(items)\n}": SELLER_UNFULFILLED_ORDERS_QUERYResult;
+    "{\n  \"currentPeriod\": math::sum(*[\n    _type == \"order\"\n    && status in [\"paid\", \"shipped\", \"delivered\"]\n    && createdAt >= $currentStart\n    && !(_id in path(\"drafts.**\"))\n    && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n  ].total),\n  \"previousPeriod\": math::sum(*[\n    _type == \"order\"\n    && status in [\"paid\", \"shipped\", \"delivered\"]\n    && createdAt >= $previousStart\n    && createdAt < $currentStart\n    && !(_id in path(\"drafts.**\"))\n    && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n  ].total),\n  \"currentOrderCount\": count(*[\n    _type == \"order\"\n    && createdAt >= $currentStart\n    && !(_id in path(\"drafts.**\"))\n    && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n  ]),\n  \"previousOrderCount\": count(*[\n    _type == \"order\"\n    && createdAt >= $previousStart\n    && createdAt < $currentStart\n    && !(_id in path(\"drafts.**\"))\n    && count(items[product._ref in *[_type==\"product\" && seller._ref==$sellerId]._id]) > 0\n  ])\n}": SELLER_REVENUE_BY_PERIOD_QUERYResult;
   }
 }

@@ -292,7 +292,13 @@ export const PRODUCTS_BY_IDS_QUERY = defineQuery(`*[
     },
     hotspot
   },
-  stock
+  stock,
+  seller->{
+    _id,
+    storeName,
+    bakongAccountName,
+    bakongQrImageUrl
+  }
 }`);
 
 /**

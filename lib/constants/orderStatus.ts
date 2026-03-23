@@ -3,10 +3,18 @@ import {
   Truck,
   XCircle,
   CreditCard,
+  Clock3,
+  Receipt,
   type LucideIcon,
 } from "lucide-react";
 
-export type OrderStatusValue = "paid" | "shipped" | "delivered" | "cancelled";
+export type OrderStatusValue =
+  | "pending_payment"
+  | "payment_submitted"
+  | "paid"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
 
 export interface OrderStatusConfig {
   /** The status value/key */
@@ -27,6 +35,24 @@ export interface OrderStatusConfig {
 
 export const ORDER_STATUS_CONFIG: Record<OrderStatusValue, OrderStatusConfig> =
   {
+    pending_payment: {
+      value: "pending_payment",
+      label: "Pending Payment",
+      color: "bg-amber-100 text-amber-800",
+      icon: Clock3,
+      emoji: "⏳",
+      iconColor: "text-amber-600 dark:text-amber-400",
+      iconBgColor: "bg-amber-100 dark:bg-amber-900/30",
+    },
+    payment_submitted: {
+      value: "payment_submitted",
+      label: "Payment Submitted",
+      color: "bg-indigo-100 text-indigo-800",
+      icon: Receipt,
+      emoji: "🧾",
+      iconColor: "text-indigo-600 dark:text-indigo-400",
+      iconBgColor: "bg-indigo-100 dark:bg-indigo-900/30",
+    },
     paid: {
       value: "paid",
       label: "Paid",
@@ -89,7 +115,8 @@ export const ORDER_STATUS_SANITY_LIST = ORDER_STATUS_VALUES.map((value) => ({
 export const getOrderStatus = (
   status: string | null | undefined
 ): OrderStatusConfig =>
-  ORDER_STATUS_CONFIG[status as OrderStatusValue] ?? ORDER_STATUS_CONFIG.paid;
+  ORDER_STATUS_CONFIG[status as OrderStatusValue] ??
+  ORDER_STATUS_CONFIG.pending_payment;
 
 /** Get emoji display for status (for AI/chat) */
 export const getOrderStatusEmoji = (

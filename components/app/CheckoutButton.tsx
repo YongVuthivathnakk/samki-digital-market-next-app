@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, CreditCard } from "lucide-react";
+import { Loader2, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCartItems } from "@/lib/store/cart-store-provider";
@@ -25,7 +25,7 @@ export function CheckoutButton({ disabled }: CheckoutButtonProps) {
       const result = await createCheckoutSession(items);
 
       if (result.success && result.url) {
-        // Redirect to Stripe Checkout
+        // Redirect to payment instructions page
         router.push(result.url);
       } else {
         setError(result.error ?? "Checkout failed");
@@ -51,8 +51,8 @@ export function CheckoutButton({ disabled }: CheckoutButtonProps) {
           </>
         ) : (
           <>
-            <CreditCard className="mr-2 h-5 w-5" />
-            Pay with Stripe
+            <QrCode className="mr-2 h-5 w-5" />
+            Continue to Bakong Payment
           </>
         )}
       </Button>

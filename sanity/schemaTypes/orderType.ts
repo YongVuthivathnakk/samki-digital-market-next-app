@@ -76,7 +76,7 @@ export const orderType = defineType({
       name: "status",
       type: "string",
       group: "details",
-      initialValue: "paid",
+      initialValue: "pending_payment",
       options: {
         list: ORDER_STATUS_SANITY_LIST,
         layout: "radio",
@@ -88,6 +88,14 @@ export const orderType = defineType({
       to: [{ type: "customer" }],
       group: "customer",
       description: "Reference to the customer record",
+    }),
+    defineField({
+      name: "seller",
+      type: "reference",
+      to: [{ type: "seller" }],
+      group: "details",
+      readOnly: true,
+      description: "Seller for this order (MVP: one seller per order)",
     }),
     defineField({
       name: "clerkUserId",
@@ -121,6 +129,50 @@ export const orderType = defineType({
       group: "payment",
       readOnly: true,
       description: "Stripe payment intent ID",
+    }),
+    defineField({
+      name: "paymentMethod",
+      type: "string",
+      group: "payment",
+      readOnly: true,
+      options: {
+        list: [
+          { title: "Bakong / Manual Transfer", value: "bakong_manual" },
+          { title: "Stripe Card", value: "stripe_card" },
+        ],
+      },
+    }),
+    defineField({
+      name: "paymentReference",
+      type: "string",
+      group: "payment",
+      description: "Bank transfer reference provided by buyer",
+    }),
+    defineField({
+      name: "paymentProofImageUrl",
+      type: "url",
+      group: "payment",
+      description: "Public URL of buyer-submitted payment proof image",
+      validation: (rule) => [rule.uri({ scheme: ["http", "https"] })],
+    }),
+    defineField({
+      name: "paymentSubmittedAt",
+      type: "datetime",
+      group: "payment",
+      readOnly: true,
+    }),
+    defineField({
+      name: "paymentVerifiedAt",
+      type: "datetime",
+      group: "payment",
+      readOnly: true,
+    }),
+    defineField({
+      name: "paymentVerificationNote",
+      type: "text",
+      group: "payment",
+      rows: 3,
+      description: "Seller review note for payment verification",
     }),
     defineField({
       name: "createdAt",

@@ -8,18 +8,18 @@ export const metadata = {
 };
 
 interface SuccessPageProps {
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{ order_id?: string }>;
 }
 
 export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   const params = await searchParams;
-  const sessionId = params.session_id;
+  const orderId = params.order_id;
 
-  if (!sessionId) {
+  if (!orderId) {
     redirect("/");
   }
 
-  const result = await getCheckoutSession(sessionId);
+  const result = await getCheckoutSession(orderId);
 
   if (!result.success || !result.session) {
     redirect("/");

@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { CheckCircle, Package, ArrowRight } from "lucide-react";
+import Image from "next/image";
+import { QrCode, Package, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { useCartActions } from "@/lib/store/cart-store-provider";
@@ -10,17 +11,16 @@ import { useCartActions } from "@/lib/store/cart-store-provider";
 interface SuccessClientProps {
   session: {
     id: string;
+    orderNumber?: string | null;
     customerEmail?: string | null;
-    customerName?: string | null;
     amountTotal?: number | null;
     paymentStatus: string;
-    shippingAddress?: {
-      line1?: string | null;
-      line2?: string | null;
-      city?: string | null;
-      state?: string | null;
-      postal_code?: string | null;
-      country?: string | null;
+    paymentMethod?: string | null;
+    seller?: {
+      _id?: string | null;
+      storeName?: string | null;
+      bakongAccountName?: string | null;
+      bakongQrImageUrl?: string | null;
     } | null;
     lineItems?: {
       name?: string | null;
@@ -32,29 +32,87 @@ interface SuccessClientProps {
 
 export function SuccessClient({ session }: SuccessClientProps) {
   const { clearCart } = useCartActions();
+  const bakongQrUrl =
+    session.seller?.bakongQrImageUrl || process.env.NEXT_PUBLIC_BAKONG_QR_IMAGE_URL;
+  const bakongAccount =
+    session.seller?.bakongAccountName || process.env.NEXT_PUBLIC_BAKONG_ACCOUNT_NAME;
 
   // Clear cart on mount
   useEffect(() => {
     clearCart();
   }, [clearCart]);
 
-  const address = session.shippingAddress;
-
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="text-center">
-        <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
+        <QrCode className="mx-auto h-16 w-16 text-emerald-500" />
         <h1 className="mt-4 text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-          Order Confirmed!
+          Complete Your Bakong Payment
         </h1>
         <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          Thank you for your purchase. We&apos;ve sent a confirmation to{" "}
-          <span className="font-medium">{session.customerEmail}</span>
+          Your order is reserved and waiting for payment verification. We&apos;ll
+          notify{" "}
+          <span className="font-medium">{session.customerEmail}</span> once the
+          transfer is confirmed.
         </p>
+        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          Order: <span className="font-medium">{session.orderNumber ?? session.id}</span>
+        </p>
+        {session.seller?.storeName && (
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            Seller: <span className="font-medium">{session.seller.storeName}</span>
+          </p>
+        )}
+      </div>
+
+      {/* Payment Instructions */}
+      <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+        <h2 className="font-semibold text-emerald-900 dark:text-emerald-100">
+          How to Pay
+        </h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-emerald-800 dark:text-emerald-200">
+          <li>Open your banking app or Bakong app and scan the QR code below.</li>
+          <li>
+            Transfer the exact amount: <span className="font-semibold">{formatPrice(session.amountTotal ?? 0)}</span>
+          </li>
+          <li>
+            Use this order number in your transfer note: <span className="font-semibold">{session.orderNumber ?? session.id}</span>
+          </li>
+          <li>After payment, contact support/admin to submit payment proof (Phase 2 will automate this).</li>
+        </ol>
+      </div>
+
+      {/* QR */}
+      <div className="mt-6 rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950">
+        <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
+          Scan to Pay
+        </h2>
+        {bakongAccount && (
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            Account: <span className="font-medium">{bakongAccount}</span>
+          </p>
+        )}
+        <div className="mt-4 flex justify-center">
+          {bakongQrUrl ? (
+            <div className="relative h-64 w-64 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-700">
+              <Image
+                src={bakongQrUrl}
+                alt="Bakong QR"
+                fill
+                className="object-contain p-3"
+                sizes="256px"
+              />
+            </div>
+          ) : (
+            <div className="rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+              Seller QR is not configured yet. Please contact the seller/admin.
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Order Details */}
-      <div className="mt-10 rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="mt-6 rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <div className="border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
           <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
             Order Details
@@ -62,7 +120,6 @@ export function SuccessClient({ session }: SuccessClientProps) {
         </div>
 
         <div className="px-6 py-4">
-          {/* Items */}
           {session.lineItems && session.lineItems.length > 0 && (
             <div className="space-y-3">
               {session.lineItems.map((item) => (
@@ -71,59 +128,42 @@ export function SuccessClient({ session }: SuccessClientProps) {
                   className="flex justify-between text-sm"
                 >
                   <span className="text-zinc-600 dark:text-zinc-400">
-                    {item.name} × {item.quantity}
+                    {item.name} x {item.quantity}
                   </span>
                   <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {formatPrice(item.amount / 100)}
+                    {formatPrice(item.amount)}
                   </span>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Total */}
           <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <div className="flex justify-between text-base font-semibold">
               <span className="text-zinc-900 dark:text-zinc-100">Total</span>
               <span className="text-zinc-900 dark:text-zinc-100">
-                {formatPrice((session.amountTotal ?? 0) / 100)}
+                {formatPrice(session.amountTotal ?? 0)}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Shipping Address */}
-        {address && (
-          <div className="border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
-            <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-              Shipping to
-            </h3>
-            <div className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-              {session.customerName && <p>{session.customerName}</p>}
-              {address.line1 && <p>{address.line1}</p>}
-              {address.line2 && <p>{address.line2}</p>}
-              <p>
-                {[address.city, address.state, address.postal_code]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-              {address.country && <p>{address.country}</p>}
-            </div>
-          </div>
-        )}
-
-        {/* Payment Status */}
         <div className="border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
           <div className="flex items-center gap-2">
             <Package className="h-5 w-5 text-zinc-400" />
             <span className="text-sm text-zinc-600 dark:text-zinc-400">
-              Payment status:{" "}
-              <span className="font-medium capitalize text-green-600">
-                {session.paymentStatus}
+              Current order status:{" "}
+              <span className="font-medium capitalize text-amber-600">
+                {session.paymentStatus.replaceAll("_", " ")}
               </span>
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="mt-8 rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+        Need help? Message support with order number{" "}
+        <span className="font-medium">{session.orderNumber ?? session.id}</span>.
       </div>
 
       {/* Actions */}

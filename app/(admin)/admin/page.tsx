@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import {
   useApplyDocumentActions,
   createDocumentHandle,
+  createDocumentTypeHandle,
   createDocument,
+  editDocument,
 } from "@sanity/sdk-react";
 import { Package, ShoppingCart, TrendingUp, Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,12 +27,24 @@ export default function AdminDashboard() {
 
   const handleCreateProduct = () => {
     startTransition(async () => {
-      const newDocHandle = createDocumentHandle({
-        documentId: crypto.randomUUID(),
+      const documentId = crypto.randomUUID();
+      const newDocHandle = createDocumentTypeHandle({
+        documentId,
+        documentType: "product",
+      });
+      const newProductHandle = createDocumentHandle({
+        documentId,
         documentType: "product",
       });
       await apply(createDocument(newDocHandle));
-      router.push(`/admin/inventory/${newDocHandle.documentId}`);
+      await apply(
+        editDocument(newProductHandle, {
+          set: {
+            seller: { _type: "reference", _ref: sellerId },
+          },
+        }),
+      );
+      router.push(`/admin/inventory/${documentId}`);
     });
   };
 

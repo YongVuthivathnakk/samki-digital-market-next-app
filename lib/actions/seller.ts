@@ -13,6 +13,8 @@ const SELLER_BY_CLERK_ID_QUERY = `*[_type == "seller" && clerkUserId == $clerkUs
   storeDescription,
   "logo": logo.asset->url,
   stripeAccountId,
+  bakongAccountName,
+  bakongQrImageUrl,
   isApproved,
   createdAt
 }`;
@@ -27,6 +29,8 @@ export interface SellerProfile {
   storeDescription: string | null;
   logo: string | null;
   stripeAccountId: string | null;
+  bakongAccountName: string | null;
+  bakongQrImageUrl: string | null;
   isApproved: boolean;
   createdAt: string;
 }
@@ -45,6 +49,8 @@ export async function getSellerProfile(): Promise<SellerProfile | null> {
 export async function registerAsSeller(formData: {
   storeName: string;
   storeDescription?: string;
+  bakongAccountName?: string;
+  bakongQrImageUrl?: string;
 }) {
   const { userId } = await auth();
   const user = await currentUser();
@@ -78,6 +84,8 @@ export async function registerAsSeller(formData: {
     storeName: formData.storeName,
     slug: { _type: "slug", current: slug },
     storeDescription: formData.storeDescription ?? "",
+    bakongAccountName: formData.bakongAccountName ?? "",
+    bakongQrImageUrl: formData.bakongQrImageUrl ?? "",
     isApproved: false,
     createdAt: new Date().toISOString(),
   };

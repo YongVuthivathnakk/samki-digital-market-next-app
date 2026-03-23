@@ -57,6 +57,12 @@ export const ORDER_BY_ID_QUERY = defineQuery(`*[
     country
   },
   stripePaymentId,
+  paymentMethod,
+  paymentReference,
+  paymentProofImageUrl,
+  paymentSubmittedAt,
+  paymentVerifiedAt,
+  paymentVerificationNote,
   createdAt
 }`);
 

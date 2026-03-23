@@ -23,6 +23,8 @@ export function SellerRegistrationForm() {
     const formData = new FormData(e.currentTarget);
     const storeName = formData.get("storeName") as string;
     const storeDescription = formData.get("storeDescription") as string;
+    const bakongAccountName = formData.get("bakongAccountName") as string;
+    const bakongQrImageUrl = formData.get("bakongQrImageUrl") as string;
 
     if (!storeName.trim()) {
       setError("Store name is required");
@@ -33,6 +35,8 @@ export function SellerRegistrationForm() {
     const result = await registerAsSeller({
       storeName: storeName.trim(),
       storeDescription: storeDescription?.trim(),
+      bakongAccountName: bakongAccountName?.trim(),
+      bakongQrImageUrl: bakongQrImageUrl?.trim(),
     });
 
     setIsSubmitting(false);
@@ -87,6 +91,29 @@ export function SellerRegistrationForm() {
           maxLength={500}
         />
         <p className="text-xs text-zinc-400">Optional. Max 500 characters.</p>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="bakongAccountName">Bakong Account Name</Label>
+        <Input
+          id="bakongAccountName"
+          name="bakongAccountName"
+          placeholder="e.g. GlowUp Skincare"
+          maxLength={120}
+        />
+        <p className="text-xs text-zinc-400">Optional for now. You can add/edit later in Studio.</p>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="bakongQrImageUrl">Bakong QR Image URL</Label>
+        <Input
+          id="bakongQrImageUrl"
+          name="bakongQrImageUrl"
+          placeholder="https://..."
+          type="url"
+          maxLength={500}
+        />
+        <p className="text-xs text-zinc-400">Optional for now. Must be a public image URL.</p>
       </div>
 
       {error && (

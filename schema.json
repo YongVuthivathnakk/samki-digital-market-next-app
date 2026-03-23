@@ -122,6 +122,14 @@
           "of": [
             {
               "type": "string",
+              "value": "pending_payment"
+            },
+            {
+              "type": "string",
+              "value": "payment_submitted"
+            },
+            {
+              "type": "string",
               "value": "paid"
             },
             {
@@ -167,6 +175,36 @@
             }
           },
           "dereferencesTo": "customer"
+        },
+        "optional": true
+      },
+      "seller": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "object",
+          "attributes": {
+            "_ref": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              }
+            },
+            "_type": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string",
+                "value": "reference"
+              }
+            },
+            "_weak": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "boolean"
+              },
+              "optional": true
+            }
+          },
+          "dereferencesTo": "seller"
         },
         "optional": true
       },
@@ -236,6 +274,58 @@
         "optional": true
       },
       "stripePaymentId": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "paymentMethod": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "bakong_manual"
+            },
+            {
+              "type": "string",
+              "value": "stripe_card"
+            }
+          ]
+        },
+        "optional": true
+      },
+      "paymentReference": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "paymentProofImageUrl": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "paymentSubmittedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "paymentVerifiedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "paymentVerificationNote": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
@@ -802,6 +892,20 @@
         "optional": true
       },
       "stripeAccountId": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "bakongAccountName": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "bakongQrImageUrl": {
         "type": "objectAttribute",
         "value": {
           "type": "string"

@@ -75,6 +75,19 @@ export const sellerType = defineType({
       description: "Stripe Connect account ID for payouts",
     }),
     defineField({
+      name: "bakongAccountName",
+      type: "string",
+      group: "payment",
+      description: "Display name or account identifier used for Bakong transfers",
+    }),
+    defineField({
+      name: "bakongQrImageUrl",
+      type: "url",
+      group: "payment",
+      description: "Public QR image URL used for buyer payments",
+      validation: (rule) => [rule.uri({ scheme: ["http", "https"] })],
+    }),
+    defineField({
       name: "isApproved",
       type: "boolean",
       group: "details",
