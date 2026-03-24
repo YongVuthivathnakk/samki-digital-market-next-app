@@ -20,8 +20,17 @@ export const SELLER_BY_CLERK_ID_QUERY = defineQuery(`*[
       url
     }
   },
+  contactEmail,
+  contactPhone,
+  socialLinks{
+    facebook,
+    telegram,
+    instagram
+  },
   stripeAccountId,
-  isApproved,
+  bakongAccountName,
+  bakongQrImageUrl,
+  approvalStatus,
   createdAt
 }`);
 
@@ -31,7 +40,7 @@ export const SELLER_BY_CLERK_ID_QUERY = defineQuery(`*[
 export const SELLER_BY_SLUG_QUERY = defineQuery(`*[
   _type == "seller"
   && slug.current == $slug
-  && isApproved == true
+  && approvalStatus == "approved"
 ][0]{
   _id,
   storeName,
@@ -43,6 +52,15 @@ export const SELLER_BY_SLUG_QUERY = defineQuery(`*[
       url
     }
   },
+  contactEmail,
+  contactPhone,
+  socialLinks{
+    facebook,
+    telegram,
+    instagram
+  },
+  bakongAccountName,
+  bakongQrImageUrl,
   createdAt
 }`);
 
@@ -51,7 +69,7 @@ export const SELLER_BY_SLUG_QUERY = defineQuery(`*[
  */
 export const ALL_SELLERS_QUERY = defineQuery(`*[
   _type == "seller"
-  && isApproved == true
+  && approvalStatus == "approved"
 ] | order(storeName asc) {
   _id,
   storeName,
@@ -86,6 +104,11 @@ export const PRODUCTS_BY_SELLER_QUERY = defineQuery(`*[
   category->{
     _id,
     title,
+    "slug": slug.current
+  },
+  seller->{
+    _id,
+    storeName,
     "slug": slug.current
   },
   skinType,

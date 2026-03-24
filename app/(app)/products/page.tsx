@@ -1,5 +1,6 @@
-import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/live";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   FILTER_PRODUCTS_BY_NAME_QUERY,
   FILTER_PRODUCTS_BY_PRICE_ASC_QUERY,
@@ -67,24 +68,58 @@ export default async function ProductsPage({ searchParams }: PageProps) {
     }),
   ]);
 
+  // Resolve the category title for the heading
+  const activeCategoryTitle = categorySlug
+    ? categories.find((c) => c.slug === categorySlug)?.title ?? categorySlug
+    : null;
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
-      {/* Page Banner */}
+      {/* Page Header */}
       <div className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Shop {categorySlug ? categorySlug : "All Products"}
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+          {/* Breadcrumbs */}
+          <nav className="flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-500">
+            <Link
+              href="/"
+              className="transition-colors hover:text-zinc-600 dark:hover:text-zinc-300"
+            >
+              Home
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            {activeCategoryTitle ? (
+              <>
+                <Link
+                  href="/products"
+                  className="transition-colors hover:text-zinc-600 dark:hover:text-zinc-300"
+                >
+                  Products
+                </Link>
+                <ChevronRight className="h-3 w-3" />
+                <span className="text-zinc-700 dark:text-zinc-300">
+                  {activeCategoryTitle}
+                </span>
+              </>
+            ) : (
+              <span className="text-zinc-700 dark:text-zinc-300">
+                Products
+              </span>
+            )}
+          </nav>
+
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
+            {activeCategoryTitle ?? "All Products"}
           </h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Premium skincare from trusted sellers
           </p>
-        </div>
 
-        <div className="mt-6">
-          <CategoryTiles
-            categories={categories}
-            activeCategory={categorySlug || undefined}
-          />
+          <div className="mt-5">
+            <CategoryTiles
+              categories={categories}
+              activeCategory={categorySlug || undefined}
+            />
+          </div>
         </div>
       </div>
 

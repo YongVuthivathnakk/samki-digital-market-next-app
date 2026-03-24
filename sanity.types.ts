@@ -19,31 +19,32 @@ export type Order = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  orderNumber?: string;
-  items?: Array<{
-    product?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "product";
-    };
-    quantity?: number;
-    priceAtPurchase?: number;
-    _key: string;
-  }>;
-  total?: number;
+  orderNumber: string;
   status?: "pending_payment" | "payment_submitted" | "paid" | "shipped" | "delivered" | "cancelled";
-  customer?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "customer";
-  };
+  total?: number;
   seller?: {
     _ref: string;
     _type: "reference";
     _weak?: boolean;
     [internalGroqTypeReferenceTo]?: "seller";
+  };
+  orderGroupId?: string;
+  items?: Array<{
+    product: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "product";
+    };
+    quantity: number;
+    priceAtPurchase: number;
+    _key: string;
+  }>;
+  customer?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "customer";
   };
   clerkUserId?: string;
   email?: string;
@@ -55,8 +56,8 @@ export type Order = {
     postcode?: string;
     country?: string;
   };
-  stripePaymentId?: string;
   paymentMethod?: "bakong_manual" | "stripe_card";
+  stripePaymentId?: string;
   paymentReference?: string;
   paymentProofImageUrl?: string;
   paymentSubmittedAt?: string;
@@ -71,17 +72,17 @@ export type Product = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  name?: string;
-  slug?: Slug;
+  name: string;
+  slug: Slug;
   description?: string;
-  price?: number;
-  seller?: {
+  price: number;
+  seller: {
     _ref: string;
     _type: "reference";
     _weak?: boolean;
     [internalGroqTypeReferenceTo]?: "seller";
   };
-  category?: {
+  category: {
     _ref: string;
     _type: "reference";
     _weak?: boolean;
@@ -110,18 +111,18 @@ export type Product = {
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
 };
 
 export type SanityImageHotspot = {
   _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type Seller = {
@@ -130,11 +131,13 @@ export type Seller = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  name?: string;
-  email?: string;
-  clerkUserId?: string;
-  storeName?: string;
-  slug?: Slug;
+  approvalStatus?: "pending" | "approved" | "rejected";
+  name: string;
+  email: string;
+  clerkUserId: string;
+  createdAt?: string;
+  storeName: string;
+  slug: Slug;
   storeDescription?: string;
   logo?: {
     asset?: {
@@ -148,16 +151,21 @@ export type Seller = {
     crop?: SanityImageCrop;
     _type: "image";
   };
+  contactEmail?: string;
+  contactPhone?: string;
+  socialLinks?: {
+    facebook?: string;
+    telegram?: string;
+    instagram?: string;
+  };
   stripeAccountId?: string;
   bakongAccountName?: string;
   bakongQrImageUrl?: string;
-  isApproved?: boolean;
-  createdAt?: string;
 };
 
 export type Slug = {
   _type: "slug";
-  current?: string;
+  current: string;
   source?: string;
 };
 
@@ -167,11 +175,11 @@ export type Customer = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  email?: string;
   name?: string;
+  email: string;
   clerkUserId?: string;
-  stripeCustomerId?: string;
   createdAt?: string;
+  stripeCustomerId: string;
 };
 
 export type Category = {
@@ -180,8 +188,8 @@ export type Category = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  slug?: Slug;
+  title: string;
+  slug: Slug;
   image?: {
     asset?: {
       _ref: string;
@@ -217,9 +225,9 @@ export type SanityImagePalette = {
 
 export type SanityImageDimensions = {
   _type: "sanity.imageDimensions";
-  height?: number;
-  width?: number;
-  aspectRatio?: number;
+  height: number;
+  width: number;
+  aspectRatio: number;
 };
 
 export type SanityImageMetadata = {
@@ -299,8 +307,8 @@ export declare const internalGroqTypeReferenceTo: unique symbol;
 // Query: *[  _type == "category"] | order(title asc) {  _id,  title,  "slug": slug.current,  "image": image{    asset->{      _id,      url    },    hotspot  }}
 export type ALL_CATEGORIES_QUERYResult = Array<{
   _id: string;
-  title: string | null;
-  slug: string | null;
+  title: string;
+  slug: string;
   image: {
     asset: {
       _id: string;
@@ -313,8 +321,8 @@ export type ALL_CATEGORIES_QUERYResult = Array<{
 // Query: *[  _type == "category"  && slug.current == $slug][0] {  _id,  title,  "slug": slug.current,  "image": image{    asset->{      _id,      url    },    hotspot  }}
 export type CATEGORY_BY_SLUG_QUERYResult = {
   _id: string;
-  title: string | null;
-  slug: string | null;
+  title: string;
+  slug: string;
   image: {
     asset: {
       _id: string;
@@ -329,58 +337,59 @@ export type CATEGORY_BY_SLUG_QUERYResult = {
 // Query: *[  _type == "customer"  && email == $email][0]{  _id,  email,  name,  clerkUserId,  stripeCustomerId,  createdAt}
 export type CUSTOMER_BY_EMAIL_QUERYResult = {
   _id: string;
-  email: string | null;
+  email: string;
   name: string | null;
   clerkUserId: string | null;
-  stripeCustomerId: string | null;
+  stripeCustomerId: string;
   createdAt: string | null;
 } | null;
 // Variable: CUSTOMER_BY_STRIPE_ID_QUERY
 // Query: *[  _type == "customer"  && stripeCustomerId == $stripeCustomerId][0]{  _id,  email,  name,  clerkUserId,  stripeCustomerId,  createdAt}
 export type CUSTOMER_BY_STRIPE_ID_QUERYResult = {
   _id: string;
-  email: string | null;
+  email: string;
   name: string | null;
   clerkUserId: string | null;
-  stripeCustomerId: string | null;
+  stripeCustomerId: string;
   createdAt: string | null;
 } | null;
 
 // Source: ./lib/sanity/queries/orders.ts
 // Variable: ORDERS_BY_USER_QUERY
-// Query: *[  _type == "order"  && clerkUserId == $clerkUserId] | order(createdAt desc) {  _id,  orderNumber,  total,  status,  createdAt,  "itemCount": count(items),  "itemNames": items[].product->name,  "itemImages": items[].product->images[0].asset->url}
+// Query: *[  _type == "order"  && clerkUserId == $clerkUserId] | order(createdAt desc) {  _id,  orderNumber,  orderGroupId,  total,  status,  createdAt,  "itemCount": count(items),  "itemNames": items[].product->name,  "itemImages": items[].product->images[0].asset->url}
 export type ORDERS_BY_USER_QUERYResult = Array<{
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
+  orderGroupId: string | null;
   total: number | null;
   status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   createdAt: string | null;
   itemCount: number | null;
-  itemNames: Array<string | null> | null;
+  itemNames: Array<string> | null;
   itemImages: Array<string | null> | null;
 }>;
 // Variable: ORDER_BY_ID_QUERY
 // Query: *[  _type == "order"  && _id == $id][0] {  _id,  orderNumber,  clerkUserId,  email,  items[]{    _key,    quantity,    priceAtPurchase,    product->{      _id,      name,      "slug": slug.current,      "image": images[0]{        asset->{          _id,          url        }      }    }  },  total,  status,  address{    name,    line1,    line2,    city,    postcode,    country  },  stripePaymentId,  paymentMethod,  paymentReference,  paymentProofImageUrl,  paymentSubmittedAt,  paymentVerifiedAt,  paymentVerificationNote,  createdAt}
 export type ORDER_BY_ID_QUERYResult = {
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
   clerkUserId: string | null;
   email: string | null;
   items: Array<{
     _key: string;
-    quantity: number | null;
-    priceAtPurchase: number | null;
+    quantity: number;
+    priceAtPurchase: number;
     product: {
       _id: string;
-      name: string | null;
-      slug: string | null;
+      name: string;
+      slug: string;
       image: {
         asset: {
           _id: string;
           url: string | null;
         } | null;
       } | null;
-    } | null;
+    };
   }> | null;
   total: number | null;
   status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
@@ -405,7 +414,7 @@ export type ORDER_BY_ID_QUERYResult = {
 // Query: *[  _type == "order"] | order(createdAt desc) [0...$limit] {  _id,  orderNumber,  email,  total,  status,  createdAt}
 export type RECENT_ORDERS_QUERYResult = Array<{
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
   email: string | null;
   total: number | null;
   status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
@@ -416,16 +425,58 @@ export type RECENT_ORDERS_QUERYResult = Array<{
 export type ORDER_BY_STRIPE_PAYMENT_ID_QUERYResult = {
   _id: string;
 } | null;
+// Variable: ORDERS_BY_GROUP_ID_QUERY
+// Query: *[  _type == "order"  && orderGroupId == $orderGroupId] | order(createdAt desc) {  _id,  orderNumber,  orderGroupId,  items[]{    _key,    quantity,    priceAtPurchase,    product->{      _id,      name,      "slug": slug.current,      "image": images[0]{        asset->{          _id,          url        }      }    }  },  total,  status,  seller->{    _id,    storeName,    "slug": slug.current,    bakongAccountName,    bakongQrImageUrl,    "logo": logo{      asset->{        _id,        url      }    }  },  paymentMethod,  paymentProofImageUrl,  paymentSubmittedAt,  createdAt}
+export type ORDERS_BY_GROUP_ID_QUERYResult = Array<{
+  _id: string;
+  orderNumber: string;
+  orderGroupId: string | null;
+  items: Array<{
+    _key: string;
+    quantity: number;
+    priceAtPurchase: number;
+    product: {
+      _id: string;
+      name: string;
+      slug: string;
+      image: {
+        asset: {
+          _id: string;
+          url: string | null;
+        } | null;
+      } | null;
+    };
+  }> | null;
+  total: number | null;
+  status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
+  seller: {
+    _id: string;
+    storeName: string;
+    slug: string;
+    bakongAccountName: string | null;
+    bakongQrImageUrl: string | null;
+    logo: {
+      asset: {
+        _id: string;
+        url: string | null;
+      } | null;
+    } | null;
+  } | null;
+  paymentMethod: "bakong_manual" | "stripe_card" | null;
+  paymentProofImageUrl: string | null;
+  paymentSubmittedAt: string | null;
+  createdAt: string | null;
+}>;
 
 // Source: ./lib/sanity/queries/products.ts
 // Variable: ALL_PRODUCTS_QUERY
 // Query: *[  _type == "product"] | order(name asc) {  _id,  name,  "slug": slug.current,  description,  price,  "images": images[]{    _key,    asset->{      _id,      url    },    hotspot  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  volume,  ingredients,  stock,  featured}
 export type ALL_PRODUCTS_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
+  name: string;
+  slug: string;
   description: string | null;
-  price: number | null;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -436,14 +487,14 @@ export type ALL_PRODUCTS_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   volume: string | null;
@@ -455,10 +506,10 @@ export type ALL_PRODUCTS_QUERYResult = Array<{
 // Query: *[  _type == "product"  && featured == true  && stock > 0] | order(name asc) [0...6] {  _id,  name,  "slug": slug.current,  description,  price,  "images": images[]{    _key,    asset->{      _id,      url    },    hotspot  },  category->{    _id,    title,    "slug": slug.current  },  stock}
 export type FEATURED_PRODUCTS_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
+  name: string;
+  slug: string;
   description: string | null;
-  price: number | null;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -469,18 +520,18 @@ export type FEATURED_PRODUCTS_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   stock: number | null;
 }>;
 // Variable: PRODUCTS_BY_CATEGORY_QUERY
 // Query: *[  _type == "product"  && category->slug.current == $categorySlug] | order(name asc) {  _id,  name,  "slug": slug.current,  price,  "image": images[0]{    asset->{      _id,      url    },    hotspot  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  stock}
 export type PRODUCTS_BY_CATEGORY_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   image: {
     asset: {
       _id: string;
@@ -490,14 +541,14 @@ export type PRODUCTS_BY_CATEGORY_QUERYResult = Array<{
   } | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -506,10 +557,10 @@ export type PRODUCTS_BY_CATEGORY_QUERYResult = Array<{
 // Query: *[  _type == "product"  && slug.current == $slug][0] {  _id,  name,  "slug": slug.current,  description,  price,  "images": images[]{    _key,    asset->{      _id,      url    },    hotspot  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  volume,  ingredients,  stock,  featured}
 export type PRODUCT_BY_SLUG_QUERYResult = {
   _id: string;
-  name: string | null;
-  slug: string | null;
+  name: string;
+  slug: string;
   description: string | null;
-  price: number | null;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -520,14 +571,14 @@ export type PRODUCT_BY_SLUG_QUERYResult = {
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   volume: string | null;
@@ -540,9 +591,9 @@ export type PRODUCT_BY_SLUG_QUERYResult = {
 export type SEARCH_PRODUCTS_QUERYResult = Array<{
   _id: string;
   _score: null;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   image: {
     asset: {
       _id: string;
@@ -552,14 +603,14 @@ export type SEARCH_PRODUCTS_QUERYResult = Array<{
   } | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -568,9 +619,9 @@ export type SEARCH_PRODUCTS_QUERYResult = Array<{
 // Query: *[  _type == "product"  && ($categorySlug == "" || category->slug.current == $categorySlug)  && ($skinType == "" || skinType == $skinType)  && ($concern == "" || concern == $concern)  && ($minPrice == 0 || price >= $minPrice)  && ($maxPrice == 0 || price <= $maxPrice)  && ($searchQuery == "" || name match $searchQuery + "*" || description match $searchQuery + "*")  && ($inStock == false || stock > 0)] | order(name asc) {  _id,  name,  "slug": slug.current,  price,  "images": images[0...4]{    _key,    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  stock}
 export type FILTER_PRODUCTS_BY_NAME_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -580,14 +631,14 @@ export type FILTER_PRODUCTS_BY_NAME_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -596,9 +647,9 @@ export type FILTER_PRODUCTS_BY_NAME_QUERYResult = Array<{
 // Query: *[  _type == "product"  && ($categorySlug == "" || category->slug.current == $categorySlug)  && ($skinType == "" || skinType == $skinType)  && ($concern == "" || concern == $concern)  && ($minPrice == 0 || price >= $minPrice)  && ($maxPrice == 0 || price <= $maxPrice)  && ($searchQuery == "" || name match $searchQuery + "*" || description match $searchQuery + "*")  && ($inStock == false || stock > 0)] | order(price asc) {  _id,  name,  "slug": slug.current,  price,  "images": images[0...4]{    _key,    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  stock}
 export type FILTER_PRODUCTS_BY_PRICE_ASC_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -608,14 +659,14 @@ export type FILTER_PRODUCTS_BY_PRICE_ASC_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -624,9 +675,9 @@ export type FILTER_PRODUCTS_BY_PRICE_ASC_QUERYResult = Array<{
 // Query: *[  _type == "product"  && ($categorySlug == "" || category->slug.current == $categorySlug)  && ($skinType == "" || skinType == $skinType)  && ($concern == "" || concern == $concern)  && ($minPrice == 0 || price >= $minPrice)  && ($maxPrice == 0 || price <= $maxPrice)  && ($searchQuery == "" || name match $searchQuery + "*" || description match $searchQuery + "*")  && ($inStock == false || stock > 0)] | order(price desc) {  _id,  name,  "slug": slug.current,  price,  "images": images[0...4]{    _key,    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  stock}
 export type FILTER_PRODUCTS_BY_PRICE_DESC_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -636,14 +687,14 @@ export type FILTER_PRODUCTS_BY_PRICE_DESC_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -652,9 +703,9 @@ export type FILTER_PRODUCTS_BY_PRICE_DESC_QUERYResult = Array<{
 // Query: *[  _type == "product"  && ($categorySlug == "" || category->slug.current == $categorySlug)  && ($skinType == "" || skinType == $skinType)  && ($concern == "" || concern == $concern)  && ($minPrice == 0 || price >= $minPrice)  && ($maxPrice == 0 || price <= $maxPrice)  && ($searchQuery == "" || name match $searchQuery + "*" || description match $searchQuery + "*")  && ($inStock == false || stock > 0)] | score(  boost(name match $searchQuery + "*", 3),  boost(description match $searchQuery + "*", 1)) | order(_score desc, name asc) {  _id,  name,  "slug": slug.current,  price,  "images": images[0...4]{    _key,    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  stock}
 export type FILTER_PRODUCTS_BY_RELEVANCE_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -664,14 +715,14 @@ export type FILTER_PRODUCTS_BY_RELEVANCE_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -680,9 +731,9 @@ export type FILTER_PRODUCTS_BY_RELEVANCE_QUERYResult = Array<{
 // Query: *[  _type == "product"  && _id in $ids] {  _id,  name,  "slug": slug.current,  price,  "image": images[0]{    asset->{      _id,      url    },    hotspot  },  stock,  seller->{    _id,    storeName,    bakongAccountName,    bakongQrImageUrl  }}
 export type PRODUCTS_BY_IDS_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   image: {
     asset: {
       _id: string;
@@ -693,17 +744,17 @@ export type PRODUCTS_BY_IDS_QUERYResult = Array<{
   stock: number | null;
   seller: {
     _id: string;
-    storeName: string | null;
+    storeName: string;
     bakongAccountName: string | null;
     bakongQrImageUrl: string | null;
-  } | null;
+  };
 }>;
 // Variable: LOW_STOCK_PRODUCTS_QUERY
 // Query: *[  _type == "product"  && stock > 0  && stock <= 5] | order(stock asc) {  _id,  name,  "slug": slug.current,  stock,  "image": images[0]{    asset->{      _id,      url    }  }}
 export type LOW_STOCK_PRODUCTS_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
+  name: string;
+  slug: string;
   stock: number | null;
   image: {
     asset: {
@@ -716,8 +767,8 @@ export type LOW_STOCK_PRODUCTS_QUERYResult = Array<{
 // Query: *[  _type == "product"  && stock == 0] | order(name asc) {  _id,  name,  "slug": slug.current,  "image": images[0]{    asset->{      _id,      url    }  }}
 export type OUT_OF_STOCK_PRODUCTS_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
+  name: string;
+  slug: string;
   image: {
     asset: {
       _id: string;
@@ -729,10 +780,10 @@ export type OUT_OF_STOCK_PRODUCTS_QUERYResult = Array<{
 // Query: *[  _type == "product"  && (    $searchQuery == ""    || name match $searchQuery + "*"    || description match $searchQuery + "*"    || category->title match $searchQuery + "*"  )  && ($categorySlug == "" || category->slug.current == $categorySlug)  && ($skinType == "" || skinType == $skinType)  && ($concern == "" || concern == $concern)  && ($minPrice == 0 || price >= $minPrice)  && ($maxPrice == 0 || price <= $maxPrice)] | order(name asc) [0...20] {  _id,  name,  "slug": slug.current,  description,  price,  "image": images[0]{    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  volume,  ingredients,  stock,  featured}
 export type AI_SEARCH_PRODUCTS_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
+  name: string;
+  slug: string;
   description: string | null;
-  price: number | null;
+  price: number;
   image: {
     asset: {
       _id: string;
@@ -741,14 +792,14 @@ export type AI_SEARCH_PRODUCTS_QUERYResult = Array<{
   } | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
   seller: {
     _id: string;
-    storeName: string | null;
-    slug: string | null;
-  } | null;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   volume: string | null;
@@ -759,14 +810,14 @@ export type AI_SEARCH_PRODUCTS_QUERYResult = Array<{
 
 // Source: ./lib/sanity/queries/sellers.ts
 // Variable: SELLER_BY_CLERK_ID_QUERY
-// Query: *[  _type == "seller"  && clerkUserId == $clerkUserId][0]{  _id,  name,  email,  clerkUserId,  storeName,  "slug": slug.current,  storeDescription,  "logo": logo{    asset->{      _id,      url    }  },  stripeAccountId,  isApproved,  createdAt}
+// Query: *[  _type == "seller"  && clerkUserId == $clerkUserId][0]{  _id,  name,  email,  clerkUserId,  storeName,  "slug": slug.current,  storeDescription,  "logo": logo{    asset->{      _id,      url    }  },  contactEmail,  contactPhone,  socialLinks{    facebook,    telegram,    instagram  },  stripeAccountId,  bakongAccountName,  bakongQrImageUrl,  approvalStatus,  createdAt}
 export type SELLER_BY_CLERK_ID_QUERYResult = {
   _id: string;
-  name: string | null;
-  email: string | null;
-  clerkUserId: string | null;
-  storeName: string | null;
-  slug: string | null;
+  name: string;
+  email: string;
+  clerkUserId: string;
+  storeName: string;
+  slug: string;
   storeDescription: string | null;
   logo: {
     asset: {
@@ -774,16 +825,25 @@ export type SELLER_BY_CLERK_ID_QUERYResult = {
       url: string | null;
     } | null;
   } | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  socialLinks: {
+    facebook: string | null;
+    telegram: string | null;
+    instagram: string | null;
+  } | null;
   stripeAccountId: string | null;
-  isApproved: boolean | null;
+  bakongAccountName: string | null;
+  bakongQrImageUrl: string | null;
+  approvalStatus: "approved" | "pending" | "rejected" | null;
   createdAt: string | null;
 } | null;
 // Variable: SELLER_BY_SLUG_QUERY
-// Query: *[  _type == "seller"  && slug.current == $slug  && isApproved == true][0]{  _id,  storeName,  "slug": slug.current,  storeDescription,  "logo": logo{    asset->{      _id,      url    }  },  createdAt}
+// Query: *[  _type == "seller"  && slug.current == $slug  && approvalStatus == "approved"][0]{  _id,  storeName,  "slug": slug.current,  storeDescription,  "logo": logo{    asset->{      _id,      url    }  },  contactEmail,  contactPhone,  socialLinks{    facebook,    telegram,    instagram  },  bakongAccountName,  bakongQrImageUrl,  createdAt}
 export type SELLER_BY_SLUG_QUERYResult = {
   _id: string;
-  storeName: string | null;
-  slug: string | null;
+  storeName: string;
+  slug: string;
   storeDescription: string | null;
   logo: {
     asset: {
@@ -791,14 +851,23 @@ export type SELLER_BY_SLUG_QUERYResult = {
       url: string | null;
     } | null;
   } | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  socialLinks: {
+    facebook: string | null;
+    telegram: string | null;
+    instagram: string | null;
+  } | null;
+  bakongAccountName: string | null;
+  bakongQrImageUrl: string | null;
   createdAt: string | null;
 } | null;
 // Variable: ALL_SELLERS_QUERY
-// Query: *[  _type == "seller"  && isApproved == true] | order(storeName asc) {  _id,  storeName,  "slug": slug.current,  storeDescription,  "logo": logo{    asset->{      _id,      url    }  }}
+// Query: *[  _type == "seller"  && approvalStatus == "approved"] | order(storeName asc) {  _id,  storeName,  "slug": slug.current,  storeDescription,  "logo": logo{    asset->{      _id,      url    }  }}
 export type ALL_SELLERS_QUERYResult = Array<{
   _id: string;
-  storeName: string | null;
-  slug: string | null;
+  storeName: string;
+  slug: string;
   storeDescription: string | null;
   logo: {
     asset: {
@@ -808,12 +877,12 @@ export type ALL_SELLERS_QUERYResult = Array<{
   } | null;
 }>;
 // Variable: PRODUCTS_BY_SELLER_QUERY
-// Query: *[  _type == "product"  && seller._ref == $sellerId] | order(name asc) {  _id,  name,  "slug": slug.current,  price,  "images": images[0...4]{    _key,    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  skinType,  concern,  stock,  featured}
+// Query: *[  _type == "product"  && seller._ref == $sellerId] | order(name asc) {  _id,  name,  "slug": slug.current,  price,  "images": images[0...4]{    _key,    asset->{      _id,      url    }  },  category->{    _id,    title,    "slug": slug.current  },  seller->{    _id,    storeName,    "slug": slug.current  },  skinType,  concern,  stock,  featured}
 export type PRODUCTS_BY_SELLER_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  slug: string | null;
-  price: number | null;
+  name: string;
+  slug: string;
+  price: number;
   images: Array<{
     _key: string;
     asset: {
@@ -823,9 +892,14 @@ export type PRODUCTS_BY_SELLER_QUERYResult = Array<{
   }> | null;
   category: {
     _id: string;
-    title: string | null;
-    slug: string | null;
-  } | null;
+    title: string;
+    slug: string;
+  };
+  seller: {
+    _id: string;
+    storeName: string;
+    slug: string;
+  };
   skinType: "all" | "combination" | "dry" | "normal" | "oily" | "sensitive" | null;
   concern: "acne" | "aging" | "dark-spots" | "dryness" | "dullness" | "hydration" | "pores" | "redness" | "sun-protection" | null;
   stock: number | null;
@@ -846,16 +920,16 @@ export type TOTAL_REVENUE_QUERYResult = number;
 // Query: *[  _type == "order"  && createdAt >= $startDate  && !(_id in path("drafts.**"))] | order(createdAt desc) {  _id,  orderNumber,  total,  status,  createdAt,  "itemCount": count(items),  items[]{    quantity,    priceAtPurchase,    "productName": product->name,    "productId": product->_id  }}
 export type ORDERS_LAST_7_DAYS_QUERYResult = Array<{
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
   total: number | null;
   status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   createdAt: string | null;
   itemCount: number | null;
   items: Array<{
-    quantity: number | null;
-    priceAtPurchase: number | null;
-    productName: string | null;
-    productId: string | null;
+    quantity: number;
+    priceAtPurchase: number;
+    productName: string;
+    productId: string;
   }> | null;
 }>;
 // Variable: ORDER_STATUS_DISTRIBUTION_QUERY
@@ -869,25 +943,25 @@ export type ORDER_STATUS_DISTRIBUTION_QUERYResult = {
 // Variable: TOP_SELLING_PRODUCTS_QUERY
 // Query: *[  _type == "order"  && status in ["paid", "shipped", "delivered"]  && !(_id in path("drafts.**"))] {  items[]{    "productId": product->_id,    "productName": product->name,    "productPrice": product->price,    quantity  }}.items[]
 export type TOP_SELLING_PRODUCTS_QUERYResult = Array<{
-  productId: string | null;
-  productName: string | null;
-  productPrice: number | null;
-  quantity: number | null;
+  productId: string;
+  productName: string;
+  productPrice: number;
+  quantity: number;
 } | null>;
 // Variable: PRODUCTS_INVENTORY_QUERY
 // Query: *[_type == "product"] {  _id,  name,  price,  stock,  "category": category->title}
 export type PRODUCTS_INVENTORY_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  price: number | null;
+  name: string;
+  price: number;
   stock: number | null;
-  category: string | null;
+  category: string;
 }>;
 // Variable: UNFULFILLED_ORDERS_QUERY
 // Query: *[  _type == "order"  && status == "paid"  && !(_id in path("drafts.**"))] | order(createdAt asc) {  _id,  orderNumber,  total,  createdAt,  email,  "itemCount": count(items)}
 export type UNFULFILLED_ORDERS_QUERYResult = Array<{
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
   total: number | null;
   createdAt: string | null;
   email: string | null;
@@ -905,16 +979,16 @@ export type REVENUE_BY_PERIOD_QUERYResult = {
 // Query: *[  _type == "order"  && createdAt >= $startDate  && !(_id in path("drafts.**"))  && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0] | order(createdAt desc) {  _id,  orderNumber,  total,  status,  createdAt,  "itemCount": count(items),  items[]{    quantity,    priceAtPurchase,    "productName": product->name,    "productId": product->_id  }}
 export type SELLER_ORDERS_LAST_7_DAYS_QUERYResult = Array<{
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
   total: number | null;
   status: "cancelled" | "delivered" | "paid" | "payment_submitted" | "pending_payment" | "shipped" | null;
   createdAt: string | null;
   itemCount: number | null;
   items: Array<{
-    quantity: number | null;
-    priceAtPurchase: number | null;
-    productName: string | null;
-    productId: string | null;
+    quantity: number;
+    priceAtPurchase: number;
+    productName: string;
+    productId: string;
   }> | null;
 }>;
 // Variable: SELLER_ORDER_STATUS_DISTRIBUTION_QUERY
@@ -928,25 +1002,25 @@ export type SELLER_ORDER_STATUS_DISTRIBUTION_QUERYResult = {
 // Variable: SELLER_TOP_SELLING_PRODUCTS_QUERY
 // Query: *[  _type == "order"  && status in ["paid", "shipped", "delivered"]  && !(_id in path("drafts.**"))  && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0] {  items[]{    "productId": product->_id,    "productName": product->name,    "productPrice": product->price,    quantity  }}.items[]
 export type SELLER_TOP_SELLING_PRODUCTS_QUERYResult = Array<{
-  productId: string | null;
-  productName: string | null;
-  productPrice: number | null;
-  quantity: number | null;
+  productId: string;
+  productName: string;
+  productPrice: number;
+  quantity: number;
 } | null>;
 // Variable: SELLER_PRODUCTS_INVENTORY_QUERY
 // Query: *[_type == "product" && seller._ref == $sellerId] {  _id,  name,  price,  stock,  "category": category->title}
 export type SELLER_PRODUCTS_INVENTORY_QUERYResult = Array<{
   _id: string;
-  name: string | null;
-  price: number | null;
+  name: string;
+  price: number;
   stock: number | null;
-  category: string | null;
+  category: string;
 }>;
 // Variable: SELLER_UNFULFILLED_ORDERS_QUERY
 // Query: *[  _type == "order"  && status == "paid"  && !(_id in path("drafts.**"))  && count(items[product._ref in *[_type=="product" && seller._ref==$sellerId]._id]) > 0] | order(createdAt asc) {  _id,  orderNumber,  total,  createdAt,  email,  "itemCount": count(items)}
 export type SELLER_UNFULFILLED_ORDERS_QUERYResult = Array<{
   _id: string;
-  orderNumber: string | null;
+  orderNumber: string;
   total: number | null;
   createdAt: string | null;
   email: string | null;
@@ -969,10 +1043,11 @@ declare module "@sanity/client" {
     "*[\n  _type == \"category\"\n  && slug.current == $slug\n][0] {\n  _id,\n  title,\n  \"slug\": slug.current,\n  \"image\": image{\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  }\n}": CATEGORY_BY_SLUG_QUERYResult;
     "*[\n  _type == \"customer\"\n  && email == $email\n][0]{\n  _id,\n  email,\n  name,\n  clerkUserId,\n  stripeCustomerId,\n  createdAt\n}": CUSTOMER_BY_EMAIL_QUERYResult;
     "*[\n  _type == \"customer\"\n  && stripeCustomerId == $stripeCustomerId\n][0]{\n  _id,\n  email,\n  name,\n  clerkUserId,\n  stripeCustomerId,\n  createdAt\n}": CUSTOMER_BY_STRIPE_ID_QUERYResult;
-    "*[\n  _type == \"order\"\n  && clerkUserId == $clerkUserId\n] | order(createdAt desc) {\n  _id,\n  orderNumber,\n  total,\n  status,\n  createdAt,\n  \"itemCount\": count(items),\n  \"itemNames\": items[].product->name,\n  \"itemImages\": items[].product->images[0].asset->url\n}": ORDERS_BY_USER_QUERYResult;
+    "*[\n  _type == \"order\"\n  && clerkUserId == $clerkUserId\n] | order(createdAt desc) {\n  _id,\n  orderNumber,\n  orderGroupId,\n  total,\n  status,\n  createdAt,\n  \"itemCount\": count(items),\n  \"itemNames\": items[].product->name,\n  \"itemImages\": items[].product->images[0].asset->url\n}": ORDERS_BY_USER_QUERYResult;
     "*[\n  _type == \"order\"\n  && _id == $id\n][0] {\n  _id,\n  orderNumber,\n  clerkUserId,\n  email,\n  items[]{\n    _key,\n    quantity,\n    priceAtPurchase,\n    product->{\n      _id,\n      name,\n      \"slug\": slug.current,\n      \"image\": images[0]{\n        asset->{\n          _id,\n          url\n        }\n      }\n    }\n  },\n  total,\n  status,\n  address{\n    name,\n    line1,\n    line2,\n    city,\n    postcode,\n    country\n  },\n  stripePaymentId,\n  paymentMethod,\n  paymentReference,\n  paymentProofImageUrl,\n  paymentSubmittedAt,\n  paymentVerifiedAt,\n  paymentVerificationNote,\n  createdAt\n}": ORDER_BY_ID_QUERYResult;
     "*[\n  _type == \"order\"\n] | order(createdAt desc) [0...$limit] {\n  _id,\n  orderNumber,\n  email,\n  total,\n  status,\n  createdAt\n}": RECENT_ORDERS_QUERYResult;
     "*[\n  _type == \"order\"\n  && stripePaymentId == $stripePaymentId\n][0]{ _id }": ORDER_BY_STRIPE_PAYMENT_ID_QUERYResult;
+    "*[\n  _type == \"order\"\n  && orderGroupId == $orderGroupId\n] | order(createdAt desc) {\n  _id,\n  orderNumber,\n  orderGroupId,\n  items[]{\n    _key,\n    quantity,\n    priceAtPurchase,\n    product->{\n      _id,\n      name,\n      \"slug\": slug.current,\n      \"image\": images[0]{\n        asset->{\n          _id,\n          url\n        }\n      }\n    }\n  },\n  total,\n  status,\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current,\n    bakongAccountName,\n    bakongQrImageUrl,\n    \"logo\": logo{\n      asset->{\n        _id,\n        url\n      }\n    }\n  },\n  paymentMethod,\n  paymentProofImageUrl,\n  paymentSubmittedAt,\n  createdAt\n}": ORDERS_BY_GROUP_ID_QUERYResult;
     "*[\n  _type == \"product\"\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  description,\n  price,\n  \"images\": images[]{\n    _key,\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  volume,\n  ingredients,\n  stock,\n  featured\n}": ALL_PRODUCTS_QUERYResult;
     "*[\n  _type == \"product\"\n  && featured == true\n  && stock > 0\n] | order(name asc) [0...6] {\n  _id,\n  name,\n  \"slug\": slug.current,\n  description,\n  price,\n  \"images\": images[]{\n    _key,\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  stock\n}": FEATURED_PRODUCTS_QUERYResult;
     "*[\n  _type == \"product\"\n  && category->slug.current == $categorySlug\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    },\n    hotspot\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  stock\n}": PRODUCTS_BY_CATEGORY_QUERYResult;
@@ -986,10 +1061,10 @@ declare module "@sanity/client" {
     "*[\n  _type == \"product\"\n  && stock > 0\n  && stock <= 5\n] | order(stock asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  stock,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    }\n  }\n}": LOW_STOCK_PRODUCTS_QUERYResult;
     "*[\n  _type == \"product\"\n  && stock == 0\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    }\n  }\n}": OUT_OF_STOCK_PRODUCTS_QUERYResult;
     "*[\n  _type == \"product\"\n  && (\n    $searchQuery == \"\"\n    || name match $searchQuery + \"*\"\n    || description match $searchQuery + \"*\"\n    || category->title match $searchQuery + \"*\"\n  )\n  && ($categorySlug == \"\" || category->slug.current == $categorySlug)\n  && ($skinType == \"\" || skinType == $skinType)\n  && ($concern == \"\" || concern == $concern)\n  && ($minPrice == 0 || price >= $minPrice)\n  && ($maxPrice == 0 || price <= $maxPrice)\n] | order(name asc) [0...20] {\n  _id,\n  name,\n  \"slug\": slug.current,\n  description,\n  price,\n  \"image\": images[0]{\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  volume,\n  ingredients,\n  stock,\n  featured\n}": AI_SEARCH_PRODUCTS_QUERYResult;
-    "*[\n  _type == \"seller\"\n  && clerkUserId == $clerkUserId\n][0]{\n  _id,\n  name,\n  email,\n  clerkUserId,\n  storeName,\n  \"slug\": slug.current,\n  storeDescription,\n  \"logo\": logo{\n    asset->{\n      _id,\n      url\n    }\n  },\n  stripeAccountId,\n  isApproved,\n  createdAt\n}": SELLER_BY_CLERK_ID_QUERYResult;
-    "*[\n  _type == \"seller\"\n  && slug.current == $slug\n  && isApproved == true\n][0]{\n  _id,\n  storeName,\n  \"slug\": slug.current,\n  storeDescription,\n  \"logo\": logo{\n    asset->{\n      _id,\n      url\n    }\n  },\n  createdAt\n}": SELLER_BY_SLUG_QUERYResult;
-    "*[\n  _type == \"seller\"\n  && isApproved == true\n] | order(storeName asc) {\n  _id,\n  storeName,\n  \"slug\": slug.current,\n  storeDescription,\n  \"logo\": logo{\n    asset->{\n      _id,\n      url\n    }\n  }\n}": ALL_SELLERS_QUERYResult;
-    "*[\n  _type == \"product\"\n  && seller._ref == $sellerId\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"images\": images[0...4]{\n    _key,\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  stock,\n  featured\n}": PRODUCTS_BY_SELLER_QUERYResult;
+    "*[\n  _type == \"seller\"\n  && clerkUserId == $clerkUserId\n][0]{\n  _id,\n  name,\n  email,\n  clerkUserId,\n  storeName,\n  \"slug\": slug.current,\n  storeDescription,\n  \"logo\": logo{\n    asset->{\n      _id,\n      url\n    }\n  },\n  contactEmail,\n  contactPhone,\n  socialLinks{\n    facebook,\n    telegram,\n    instagram\n  },\n  stripeAccountId,\n  bakongAccountName,\n  bakongQrImageUrl,\n  approvalStatus,\n  createdAt\n}": SELLER_BY_CLERK_ID_QUERYResult;
+    "*[\n  _type == \"seller\"\n  && slug.current == $slug\n  && approvalStatus == \"approved\"\n][0]{\n  _id,\n  storeName,\n  \"slug\": slug.current,\n  storeDescription,\n  \"logo\": logo{\n    asset->{\n      _id,\n      url\n    }\n  },\n  contactEmail,\n  contactPhone,\n  socialLinks{\n    facebook,\n    telegram,\n    instagram\n  },\n  bakongAccountName,\n  bakongQrImageUrl,\n  createdAt\n}": SELLER_BY_SLUG_QUERYResult;
+    "*[\n  _type == \"seller\"\n  && approvalStatus == \"approved\"\n] | order(storeName asc) {\n  _id,\n  storeName,\n  \"slug\": slug.current,\n  storeDescription,\n  \"logo\": logo{\n    asset->{\n      _id,\n      url\n    }\n  }\n}": ALL_SELLERS_QUERYResult;
+    "*[\n  _type == \"product\"\n  && seller._ref == $sellerId\n] | order(name asc) {\n  _id,\n  name,\n  \"slug\": slug.current,\n  price,\n  \"images\": images[0...4]{\n    _key,\n    asset->{\n      _id,\n      url\n    }\n  },\n  category->{\n    _id,\n    title,\n    \"slug\": slug.current\n  },\n  seller->{\n    _id,\n    storeName,\n    \"slug\": slug.current\n  },\n  skinType,\n  concern,\n  stock,\n  featured\n}": PRODUCTS_BY_SELLER_QUERYResult;
     "count(*[_type == \"product\"])": PRODUCT_COUNT_QUERYResult;
     "count(*[_type == \"order\"])": ORDER_COUNT_QUERYResult;
     "math::sum(*[\n  _type == \"order\"\n  && status in [\"paid\", \"shipped\", \"delivered\"]\n].total)": TOTAL_REVENUE_QUERYResult;

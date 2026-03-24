@@ -7,11 +7,14 @@ import {
   LayoutDashboard,
   Package,
   ShoppingCart,
+  Store,
   Menu,
   X,
   ExternalLink,
   Loader2,
   Clock,
+  AlertTriangle,
+  BarChart3,
 } from "lucide-react";
 import { Providers } from "@/components/providers/Providers";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -28,6 +31,11 @@ const navItems = [
     icon: LayoutDashboard,
   },
   {
+    key: "admin.nav.analytics" as const,
+    href: "/admin/analytics",
+    icon: BarChart3,
+  },
+  {
     key: "admin.nav.myProducts" as const,
     href: "/admin/inventory",
     icon: Package,
@@ -37,13 +45,18 @@ const navItems = [
     href: "/admin/orders",
     icon: ShoppingCart,
   },
+  {
+    key: "admin.nav.storeProfile" as const,
+    href: "/admin/store",
+    icon: Store,
+  },
 ];
 
 function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { isSeller, isApproved, isLoading, sellerId, sellerName } = useSellerStatus();
+  const { isSeller, isApproved, isLoading, sellerId, sellerName, error } = useSellerStatus();
   const { t } = useTranslation();
 
   // Loading state
@@ -54,6 +67,44 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
           <div className="text-center">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-emerald-600" />
             <p className="mt-4 text-sm text-zinc-500">{t("admin.layout.loading")}</p>
+          </div>
+        </div>
+      </Providers>
+    );
+  }
+
+  // Connection error — show helpful debug info
+  if (error) {
+    return (
+      <Providers>
+        <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-950">
+          <div className="mx-auto max-w-md rounded-xl border border-red-200 bg-white p-8 text-center dark:border-red-800 dark:bg-zinc-900">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/50">
+              <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+            </div>
+            <h2 className="mt-4 text-xl font-semibold text-zinc-900 dark:text-zinc-100">
+              {t("admin.layout.connectionError")}
+            </h2>
+            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+              {t("admin.layout.connectionErrorDesc")}
+            </p>
+            <p className="mt-3 rounded-md bg-zinc-100 px-3 py-2 font-mono text-xs text-red-600 dark:bg-zinc-800 dark:text-red-400">
+              {error}
+            </p>
+            <div className="mt-6 flex gap-3 justify-center">
+              <Button
+                variant="outline"
+                onClick={() => window.location.reload()}
+              >
+                {t("admin.layout.retry")}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => router.push("/")}
+              >
+                {t("admin.layout.backToStore")}
+              </Button>
+            </div>
           </div>
         </div>
       </Providers>

@@ -9,40 +9,41 @@ export const productType = defineType({
   icon: PackageIcon,
   groups: [
     { name: "details", title: "Details", default: true },
+    { name: "attributes", title: "Attributes" },
     { name: "media", title: "Media" },
     { name: "inventory", title: "Inventory" },
   ],
   fields: [
     defineField({
       name: "name",
+      title: "Product Name",
       type: "string",
       group: "details",
       validation: (rule) => [rule.required().error("Product name is required")],
     }),
     defineField({
       name: "slug",
+      title: "URL Slug",
       type: "slug",
       group: "details",
-      options: {
-        source: "name",
-        maxLength: 96,
-      },
+      options: { source: "name", maxLength: 96 },
       validation: (rule) => [
         rule.required().error("Slug is required for URL generation"),
       ],
     }),
     defineField({
       name: "description",
+      title: "Description",
       type: "text",
       group: "details",
       rows: 4,
-      description: "Product description",
     }),
     defineField({
       name: "price",
+      title: "Price (USD)",
       type: "number",
       group: "details",
-      description: "Price in USD (e.g., 29.99)",
+      description: "e.g. 29.99",
       validation: (rule) => [
         rule.required().error("Price is required"),
         rule.positive().error("Price must be a positive number"),
@@ -50,14 +51,15 @@ export const productType = defineType({
     }),
     defineField({
       name: "seller",
+      title: "Seller",
       type: "reference",
       to: [{ type: "seller" }],
       group: "details",
-      description: "The seller who owns this product",
       validation: (rule) => [rule.required().error("Seller is required")],
     }),
     defineField({
       name: "category",
+      title: "Category",
       type: "reference",
       to: [{ type: "category" }],
       group: "details",
@@ -65,53 +67,45 @@ export const productType = defineType({
     }),
     defineField({
       name: "skinType",
+      title: "Skin Type",
       type: "string",
-      group: "details",
-      options: {
-        list: SKIN_TYPES_SANITY_LIST,
-        layout: "radio",
-      },
+      group: "attributes",
+      options: { list: SKIN_TYPES_SANITY_LIST, layout: "radio" },
     }),
     defineField({
       name: "concern",
+      title: "Concern",
       type: "string",
-      group: "details",
-      options: {
-        list: CONCERNS_SANITY_LIST,
-        layout: "radio",
-      },
+      group: "attributes",
+      options: { list: CONCERNS_SANITY_LIST, layout: "radio" },
     }),
     defineField({
       name: "volume",
+      title: "Volume",
       type: "string",
-      group: "details",
-      description: 'e.g., "50ml", "100ml", "200ml"',
+      group: "attributes",
+      description: 'e.g. "50ml", "100ml", "200ml"',
     }),
     defineField({
       name: "ingredients",
+      title: "Key Ingredients",
       type: "text",
-      group: "details",
+      group: "attributes",
       rows: 3,
-      description: "Key ingredients list",
     }),
     defineField({
       name: "images",
+      title: "Product Images",
       type: "array",
       group: "media",
-      of: [
-        {
-          type: "image",
-          options: {
-            hotspot: true,
-          },
-        },
-      ],
+      of: [{ type: "image", options: { hotspot: true } }],
       validation: (rule) => [
         rule.min(1).error("At least one image is required"),
       ],
     }),
     defineField({
       name: "stock",
+      title: "Stock Quantity",
       type: "number",
       group: "inventory",
       initialValue: 0,
@@ -123,6 +117,7 @@ export const productType = defineType({
     }),
     defineField({
       name: "featured",
+      title: "Featured Product",
       type: "boolean",
       group: "inventory",
       initialValue: false,
@@ -132,17 +127,39 @@ export const productType = defineType({
   preview: {
     select: {
       title: "name",
-      subtitle: "category.title",
+      category: "category.title",
       media: "images.0",
       price: "price",
       seller: "seller.storeName",
+      stock: "stock",
     },
-    prepare({ title, subtitle, media, price, seller }) {
+    prepare({ title, category, media, price, seller, stock }) {
+      const stockLabel =
+        stock === 0 ? "Out of stock" : stock < 10 ? `${stock} left` : "";
       return {
-        title,
-        subtitle: `${seller ? seller + " • " : ""}${subtitle ? subtitle + " • " : ""}$${price ?? 0}`,
+        title: title ?? "Untitled Product",
+        subtitle: [seller, category, `$${(price ?? 0).toFixed(2)}`, stockLabel]
+          .filter(Boolean)
+          .join(" \u00b7 "),
         media,
       };
     },
   },
+  orderings: [
+    {
+      title: "Name A\u2013Z",
+      name: "nameAsc",
+      by: [{ field: "name", direction: "asc" }],
+    },
+    {
+      title: "Price (Low \u2192 High)",
+      name: "priceAsc",
+      by: [{ field: "price", direction: "asc" }],
+    },
+    {
+      title: "Stock (Low \u2192 High)",
+      name: "stockAsc",
+      by: [{ field: "stock", direction: "asc" }],
+    },
+  ],
 });

@@ -10,6 +10,7 @@ export const ORDERS_BY_USER_QUERY = defineQuery(`*[
 ] | order(createdAt desc) {
   _id,
   orderNumber,
+  orderGroupId,
   total,
   status,
   createdAt,
@@ -88,4 +89,51 @@ export const ORDER_BY_STRIPE_PAYMENT_ID_QUERY = defineQuery(`*[
   _type == "order"
   && stripePaymentId == $stripePaymentId
 ][0]{ _id }`);
+
+/**
+ * Get orders by group ID (multi-seller checkout)
+ */
+export const ORDERS_BY_GROUP_ID_QUERY = defineQuery(`*[
+  _type == "order"
+  && orderGroupId == $orderGroupId
+] | order(createdAt desc) {
+  _id,
+  orderNumber,
+  orderGroupId,
+  items[]{
+    _key,
+    quantity,
+    priceAtPurchase,
+    product->{
+      _id,
+      name,
+      "slug": slug.current,
+      "image": images[0]{
+        asset->{
+          _id,
+          url
+        }
+      }
+    }
+  },
+  total,
+  status,
+  seller->{
+    _id,
+    storeName,
+    "slug": slug.current,
+    bakongAccountName,
+    bakongQrImageUrl,
+    "logo": logo{
+      asset->{
+        _id,
+        url
+      }
+    }
+  },
+  paymentMethod,
+  paymentProofImageUrl,
+  paymentSubmittedAt,
+  createdAt
+}`);
 

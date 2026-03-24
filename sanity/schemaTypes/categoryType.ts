@@ -9,6 +9,7 @@ export const categoryType = defineType({
   fields: [
     defineField({
       name: "title",
+      title: "Title",
       type: "string",
       validation: (rule) => [
         rule.required().error("Category title is required"),
@@ -16,22 +17,18 @@ export const categoryType = defineType({
     }),
     defineField({
       name: "slug",
+      title: "URL Slug",
       type: "slug",
-      options: {
-        source: "title",
-        maxLength: 96,
-      },
+      options: { source: "title", maxLength: 96 },
       validation: (rule) => [
         rule.required().error("Slug is required for URL generation"),
       ],
     }),
     defineField({
       name: "image",
+      title: "Thumbnail",
       type: "image",
-      options: {
-        hotspot: true,
-      },
-      description: "Category thumbnail image",
+      options: { hotspot: true },
     }),
   ],
   preview: {
@@ -40,4 +37,11 @@ export const categoryType = defineType({
       media: "image",
     },
   },
+  orderings: [
+    {
+      title: "Title A\u2013Z",
+      name: "titleAsc",
+      by: [{ field: "title", direction: "asc" }],
+    },
+  ],
 });

@@ -11,7 +11,7 @@ export function HeroSection() {
   return (
     <section className="relative bg-white dark:bg-zinc-950">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid min-h-[70vh] items-center gap-8 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+        <div className="grid items-center gap-8 py-12 sm:py-16 lg:min-h-[70vh] lg:grid-cols-2 lg:gap-16 lg:py-24">
           {/* Copy */}
           <div className="max-w-lg">
             <h1 className="text-3xl font-light tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl dark:text-zinc-100">
@@ -48,16 +48,16 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Hero image */}
-          <div className="relative hidden lg:block">
-            <div className="relative aspect-4/3 w-full overflow-hidden">
+          {/* Hero image — visible on all screen sizes */}
+          <div className="relative order-first lg:order-last">
+            <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl lg:rounded-none">
               <Image
                 src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800&q=80"
                 alt="Skincare products"
                 fill
                 priority
                 className="object-cover"
-                sizes="(max-width: 1024px) 0px, 50vw"
+                sizes="(max-width: 1024px) 100vw, 50vw"
               />
             </div>
           </div>

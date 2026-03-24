@@ -24,7 +24,8 @@
     "secondary": "Sell with Us"
   },
   "featured": {
-    "title": "Featured",
+    "title": "Featured Products",
+    "subtitle": "Handpicked favorites from our best sellers",
     "viewProduct": "View Product"
   },
   "categories": {
@@ -33,8 +34,12 @@
   },
   "trust": {
     "verified": "Verified sellers",
+    "verifiedDesc": "Every seller goes through a thorough verification process to ensure quality and reliability.",
     "authentic": "Authentic products",
-    "delivery": "Local delivery"
+    "authenticDesc": "We guarantee 100% genuine skincare products sourced directly from authorized distributors.",
+    "delivery": "Local delivery",
+    "deliveryDesc": "Fast and reliable delivery across Cambodia with real-time tracking.",
+    "heading": "Why Choose Samki"
   },
   "product": {
     "addToCart": "Add to Cart",
@@ -152,13 +157,29 @@
     "benefit2Desc": "Tools and analytics to help your store succeed.",
     "benefit3Title": "Trusted Platform",
     "benefit3Desc": "Verified seller badge earns customer confidence.",
+    "registerTitle": "Register as a Seller",
+    "registerSubtitle": "Fill out the form below. Your application will be reviewed by our team.",
     "storeName": "Store Name",
+    "storeNamePlaceholder": "e.g. GlowUp Skincare",
     "storeDescription": "Store Description",
+    "storeDescPlaceholder": "Tell customers about your store and the products you sell...",
+    "storeDescHint": "Optional. Max 500 characters.",
     "bakongAccount": "Bakong Account Name",
+    "bakongAccountPlaceholder": "e.g. GlowUp Skincare",
+    "bakongAccountHint": "Optional. You can add this later in your dashboard.",
     "bakongQr": "Bakong QR Image URL",
+    "bakongQrHint": "Optional. Must be a public image URL.",
+    "storeNameRequired": "Store name is required",
+    "genericError": "Something went wrong. Please try again.",
     "submitApplication": "Submit Application",
-    "applicationSubmitted": "Application Submitted",
-    "applicationPending": "We will review your application within 1-2 business days."
+    "applicationSubmitted": "Application Submitted!",
+    "applicationPending": "We will review your application within 1-2 business days.",
+    "backToHome": "Back to Home",
+    "alreadyApproved": "You're Already a Seller",
+    "alreadyApprovedDesc": "Your seller account is active. Head to your dashboard to manage your store.",
+    "goToDashboard": "Go to Dashboard",
+    "pendingApproval": "Application Under Review",
+    "pendingApprovalDesc": "Your seller application has been submitted and is being reviewed. We'll notify you once it's approved. This usually takes 1-2 business days."
   },
   "footer": {
     "brand": "Skincare marketplace with verified sellers.",
@@ -175,7 +196,9 @@
     "nav": {
       "dashboard": "Dashboard",
       "myProducts": "My Products",
-      "orders": "Orders"
+      "orders": "Orders",
+      "storeProfile": "Store Profile",
+      "analytics": "Analytics"
     },
     "layout": {
       "loading": "Loading dashboard...",
@@ -185,7 +208,10 @@
       "approvalPending": "Approval Pending",
       "approvalPendingDesc": "Your seller application is being reviewed. We'll notify you once approved.",
       "backToStore": "Back to Store",
-      "openStudio": "Open Studio"
+      "openStudio": "Open Studio",
+      "connectionError": "Connection Error",
+      "connectionErrorDesc": "Could not connect to the server. Please check your internet connection or try again later.",
+      "retry": "Try Again"
     },
     "dashboard": {
       "title": "Seller Dashboard",
@@ -193,6 +219,22 @@
       "welcome": "Welcome, {name}",
       "newProduct": "New Product",
       "lowStockItems": "Low Stock Items"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "subtitle": "Track your store performance",
+      "subtitleWithName": "Performance overview for {name}",
+      "totalSales": "Total Sales",
+      "totalCustomers": "Total Customers",
+      "totalProducts": "Total Products",
+      "totalOrders": "Total Orders",
+      "salesStatistic": "Sales Statistic",
+      "sales": "Sales",
+      "salesOverview": "Sales Overview",
+      "orderStatus": "Order Status",
+      "topCategory": "Category #{n}",
+      "itemsSold": "items sold",
+      "noData": "No data available yet"
     },
     "orders": {
       "title": "Orders",
@@ -428,5 +470,33 @@
       "sunProtection": "Sun Protection",
       "hydration": "Hydration"
     }
+  },
+  "store": {
+    "products": "Products",
+    "profileTitle": "Store Profile",
+    "profileSubtitle": "Manage your store information, contact details, and payment settings",
+    "storeInfo": "Store Information",
+    "contactInfo": "Contact Information",
+    "contactInfoDesc": "Shown publicly on your store page",
+    "contactEmail": "Contact Email",
+    "contactPhone": "Contact Phone",
+    "socialLinks": "Social Links",
+    "paymentSettings": "Payment Settings",
+    "paymentSettingsDesc": "Configure your Bakong payment details for receiving payments",
+    "saving": "Saving...",
+    "saveProfile": "Save Profile",
+    "profileSaved": "Store profile saved successfully",
+    "saveFailed": "Failed to save profile",
+    "payEachSeller": "Pay each seller directly using their Bakong QR code below",
+    "groupId": "Group ID",
+    "payStep1": "Scan each seller's QR code with your Bakong app",
+    "payStep2": "Transfer the exact amount shown for each seller",
+    "payStep3": "Upload payment proof for each seller",
+    "seller": "seller",
+    "sellers": "sellers",
+    "scanToPay": "Scan to Pay",
+    "qrNotConfigured": "Seller QR code is not configured yet. Please contact the seller.",
+    "uploadProofHint": "After payment, upload your receipt below",
+    "unknownSeller": "Unknown Seller"
   }
 }

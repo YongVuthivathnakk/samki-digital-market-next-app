@@ -9,6 +9,7 @@ interface SellerStatus {
   isLoading: boolean;
   sellerId: string | null;
   sellerName: string | null;
+  error: string | null;
 }
 
 export function useSellerStatus(): SellerStatus {
@@ -19,27 +20,34 @@ export function useSellerStatus(): SellerStatus {
     isLoading: true,
     sellerId: null,
     sellerName: null,
+    error: null,
   });
 
   useEffect(() => {
     if (!isSignedIn) {
-      setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null, sellerName: null });
+      setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null, sellerName: null, error: null });
       return;
     }
 
     fetch("/api/seller/profile")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
+        if (data.error) throw new Error(data.error);
         setStatus({
           isSeller: data.isSeller,
           isApproved: data.isApproved,
           isLoading: false,
           sellerId: data.seller?._id ?? null,
           sellerName: data.seller?.storeName ?? data.seller?.name ?? null,
+          error: null,
         });
       })
-      .catch(() => {
-        setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null, sellerName: null });
+      .catch((err) => {
+        console.error("[useSellerStatus] Failed:", err);
+        setStatus({ isSeller: false, isApproved: false, isLoading: false, sellerId: null, sellerName: null, error: err.message });
       });
   }, [isSignedIn]);
 

@@ -6,7 +6,7 @@ import { Loader2, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCartItems } from "@/lib/store/cart-store-provider";
-import { createCheckoutSession } from "@/lib/actions/checkout";
+import { createBakongCheckout } from "@/lib/actions/createBakongCheckout";
 import { useTranslation } from "@/lib/i18n/context";
 
 interface CheckoutButtonProps {
@@ -32,11 +32,10 @@ export function CheckoutButton({ disabled, address }: CheckoutButtonProps) {
     setError(null);
 
     startTransition(async () => {
-      const result = await createCheckoutSession(items, address);
+      const result = await createBakongCheckout(items, address);
 
-      if (result.success && result.url) {
-        // Redirect to payment instructions page
-        router.push(result.url);
+      if (result.success && result.orderGroupId) {
+        router.push(`/checkout/payment?group=${result.orderGroupId}`);
       } else {
         setError(result.error ?? "Checkout failed");
         toast.error("Checkout Error", {

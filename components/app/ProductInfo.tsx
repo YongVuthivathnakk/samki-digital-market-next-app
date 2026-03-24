@@ -96,9 +96,12 @@ export function ProductInfo({ product }: ProductInfoProps) {
         {product.seller && (
           <div className="flex justify-between text-sm">
             <span className="text-zinc-500 dark:text-zinc-400">{t("product.soldBy")}</span>
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">
-              {product.seller.storeName}
-            </span>
+            <Link
+              href={`/store/${product.seller.slug}`}
+              className="font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+            >
+              {product.seller.storeName} →
+            </Link>
           </div>
         )}
       </div>

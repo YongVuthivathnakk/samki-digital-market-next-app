@@ -79,7 +79,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale, t, currency, setCurrency }}>
-      <div className={locale === "km" ? "font-khmer" : undefined}>
+      <div className={locale === "km" ? "font-khmer [&_*]:font-khmer" : undefined}>
         {children}
       </div>
     </LanguageContext.Provider>

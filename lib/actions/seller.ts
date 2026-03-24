@@ -15,7 +15,7 @@ const SELLER_BY_CLERK_ID_QUERY = `*[_type == "seller" && clerkUserId == $clerkUs
   stripeAccountId,
   bakongAccountName,
   bakongQrImageUrl,
-  isApproved,
+  approvalStatus,
   createdAt
 }`;
 
@@ -31,7 +31,7 @@ export interface SellerProfile {
   stripeAccountId: string | null;
   bakongAccountName: string | null;
   bakongQrImageUrl: string | null;
-  isApproved: boolean;
+  approvalStatus: string;
   createdAt: string;
 }
 
@@ -86,7 +86,7 @@ export async function registerAsSeller(formData: {
     storeDescription: formData.storeDescription ?? "",
     bakongAccountName: formData.bakongAccountName ?? "",
     bakongQrImageUrl: formData.bakongQrImageUrl ?? "",
-    isApproved: false,
+    approvalStatus: "pending",
     createdAt: new Date().toISOString(),
   };
 
