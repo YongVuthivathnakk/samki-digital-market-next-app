@@ -297,7 +297,8 @@ export const PRODUCTS_BY_IDS_QUERY = defineQuery(`*[
     _id,
     storeName,
     bakongAccountName,
-    bakongQrImageUrl
+    bakongQrImageUrl,
+    telegramChatId
   }
 }`);
 

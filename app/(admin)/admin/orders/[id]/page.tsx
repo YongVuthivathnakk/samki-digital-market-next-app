@@ -29,12 +29,15 @@ interface OrderDetailProjection {
   total: number;
   status: string;
   createdAt: string;
+  orderGroupId: string | null;
   stripePaymentId: string | null;
   paymentReference: string | null;
   paymentProofImageUrl: string | null;
   paymentSubmittedAt: string | null;
   paymentVerifiedAt: string | null;
   paymentVerificationNote: string | null;
+  platformFee: number | null;
+  sellerPayoutAmount: number | null;
   address: {
     name: string;
     line1: string;
@@ -70,12 +73,15 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
       total,
       status,
       createdAt,
+      orderGroupId,
       stripePaymentId,
       paymentReference,
       paymentProofImageUrl,
       paymentSubmittedAt,
       paymentVerifiedAt,
       paymentVerificationNote,
+      platformFee,
+      sellerPayoutAmount,
       address{
         name,
         line1,
@@ -227,6 +233,26 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
                   {formatPrice(data.total)}
                 </span>
               </div>
+              {data.platformFee != null && data.platformFee > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {t("admin.orderDetail.platformFee")}
+                  </span>
+                  <span className="text-amber-600 dark:text-amber-400">
+                    -{formatPrice(data.platformFee)}
+                  </span>
+                </div>
+              )}
+              {data.sellerPayoutAmount != null && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {t("admin.orderDetail.sellerPayout")}
+                  </span>
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    {formatPrice(data.sellerPayoutAmount)}
+                  </span>
+                </div>
+              )}
               <div className="border-t border-zinc-200 pt-3 dark:border-zinc-800">
                 <div className="flex justify-between font-semibold">
                   <span className="text-zinc-900 dark:text-zinc-100">
@@ -291,7 +317,7 @@ function OrderDetailContent({ handle }: { handle: DocumentHandle }) {
             </div>
           </div>
 
-          <PaymentReviewActions orderId={handle.documentId} status={data.status} />
+          <PaymentReviewActions orderId={handle.documentId} status={data.status} orderGroupId={data.orderGroupId} />
 
           {/* Editable Shipping Address */}
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">

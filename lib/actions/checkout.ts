@@ -3,6 +3,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { client, writeClient } from "@/sanity/lib/client";
 import { PRODUCTS_BY_IDS_QUERY } from "@/lib/sanity/queries/products";
+import { notifySellerNewOrder } from "@/lib/telegram/notify";
 
 // Types
 interface CartItem {
@@ -158,6 +159,12 @@ export async function createCheckoutSession(
         },
       }),
     });
+
+    // Notify seller via Telegram
+    if (seller.telegramChatId) {
+      const itemCount = orderItems.reduce((sum, i) => sum + i.quantity, 0);
+      notifySellerNewOrder(seller.telegramChatId, order.orderNumber, total, itemCount).catch(() => {});
+    }
 
     const baseUrl =
       process.env.NEXT_PUBLIC_BASE_URL ||

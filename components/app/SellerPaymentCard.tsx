@@ -1,9 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { QrCode, CheckCircle, Clock } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { PaymentProofForm } from "@/components/app/PaymentProofForm";
 import { useCurrency, useTranslation } from "@/lib/i18n/context";
 
 interface SellerPaymentCardProps {
@@ -17,7 +15,6 @@ interface SellerPaymentCardProps {
       storeName: string | null;
       slug: string | null;
       bakongAccountName: string | null;
-      bakongQrImageUrl: string | null;
       logo: { asset: { url: string | null } | null } | null;
     } | null;
     items: Array<{
@@ -36,11 +33,6 @@ export function SellerPaymentCard({ order }: SellerPaymentCardProps) {
   const { currency } = useCurrency();
   const { t } = useTranslation();
   const seller = order.seller;
-  const hasSubmittedProof =
-    order.status === "payment_submitted" ||
-    order.status === "paid" ||
-    order.status === "shipped" ||
-    order.status === "delivered";
 
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
@@ -114,52 +106,6 @@ export function SellerPaymentCard({ order }: SellerPaymentCardProps) {
             </p>
           </div>
         ))}
-      </div>
-
-      {/* QR Code + Payment Proof */}
-      <div className="border-t border-zinc-200 p-5 dark:border-zinc-800">
-        {hasSubmittedProof ? (
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
-            <CheckCircle className="h-4 w-4 shrink-0" />
-            {t("payment.waitingVerification")}
-          </div>
-        ) : (
-          <>
-            {/* QR Code */}
-            <div className="mb-4">
-              <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                {t("store.scanToPay")}
-              </p>
-              {seller?.bakongQrImageUrl ? (
-                <div className="flex justify-center">
-                  <div className="relative h-48 w-48 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-700">
-                    <Image
-                      src={seller.bakongQrImageUrl}
-                      alt="Bakong QR"
-                      fill
-                      className="object-contain p-2"
-                      sizes="192px"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-                  <QrCode className="h-4 w-4 shrink-0" />
-                  {t("store.qrNotConfigured")}
-                </div>
-              )}
-            </div>
-
-            {/* Payment proof upload */}
-            <div className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
-              <div className="mb-2 flex items-center gap-1.5 text-xs text-zinc-500">
-                <Clock className="h-3.5 w-3.5" />
-                {t("store.uploadProofHint")}
-              </div>
-              <PaymentProofForm orderId={order._id} status={order.status ?? "pending_payment"} />
-            </div>
-          </>
-        )}
       </div>
     </div>
   );

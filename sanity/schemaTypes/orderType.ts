@@ -139,6 +139,42 @@ export const orderType = defineType({
       ],
     }),
     defineField({
+      name: "platformFee",
+      title: "Platform Fee (USD)",
+      type: "number",
+      group: "payment",
+      readOnly: true,
+    }),
+    defineField({
+      name: "sellerPayoutAmount",
+      title: "Seller Payout Amount (USD)",
+      type: "number",
+      group: "payment",
+      readOnly: true,
+      description: "Amount owed to seller after platform fee",
+    }),
+    defineField({
+      name: "deliveryConfirmedAt",
+      title: "Delivery Confirmed At",
+      type: "datetime",
+      group: "details",
+      readOnly: true,
+    }),
+    defineField({
+      name: "deliveryConfirmedBy",
+      title: "Delivery Confirmed By",
+      type: "string",
+      group: "details",
+      readOnly: true,
+      options: {
+        list: [
+          { title: "Customer", value: "customer" },
+          { title: "Admin", value: "admin" },
+          { title: "Auto", value: "auto" },
+        ],
+      },
+    }),
+    defineField({
       name: "paymentMethod",
       title: "Payment Method",
       type: "string",
@@ -146,6 +182,7 @@ export const orderType = defineType({
       readOnly: true,
       options: {
         list: [
+          { title: "Bakong KHQR", value: "bakong_khqr" },
           { title: "Bakong / Manual Transfer", value: "bakong_manual" },
           { title: "Stripe Card", value: "stripe_card" },
         ],
@@ -217,6 +254,8 @@ export const orderType = defineType({
         paid: "Paid",
         shipped: "Shipped",
         delivered: "Delivered",
+        delivery_confirmed: "Confirmed",
+        payout_released: "Completed",
         cancelled: "Cancelled",
       };
       const label = statusLabels[status ?? ""] ?? status ?? "";

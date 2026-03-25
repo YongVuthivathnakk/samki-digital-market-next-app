@@ -114,7 +114,20 @@
     "rejectedNote": "Reason",
     "resubmit": "Please resubmit your payment proof",
     "maxFileSize": "Maximum file size: 5MB",
-    "imageOnly": "Accepted formats: JPG, PNG"
+    "imageOnly": "Accepted formats: JPG, PNG",
+    "scanUnifiedQR": "Scan the QR code below to pay for all orders at once.",
+    "scanToPay": "Scan to Pay",
+    "expiresIn": "QR expires in",
+    "regenerateQR": "Regenerate QR Code",
+    "qrExpired": "QR code has expired. Please regenerate.",
+    "step1Unified": "Open your Bakong app and scan the QR code above",
+    "step2Unified": "Transfer the exact total amount shown",
+    "step3Unified": "Upload your payment receipt and enter the transfer reference below",
+    "proofSubmitted": "Payment proof submitted!",
+    "proofSubmittedDesc": "Your proof is being reviewed. You'll be notified once verified.",
+    "qrUnavailable": "QR code could not be generated",
+    "qrUnavailableDesc": "Please contact support or try again later. You can still upload payment proof manually.",
+    "orderBreakdown": "Order Breakdown by Seller"
   },
   "orders": {
     "title": "My Orders",
@@ -198,7 +211,8 @@
       "myProducts": "My Products",
       "orders": "Orders",
       "storeProfile": "Store Profile",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "payouts": "Payouts"
     },
     "layout": {
       "loading": "Loading dashboard...",
@@ -260,6 +274,8 @@
       "submitted": "Submitted:",
       "verified": "Verified:",
       "note": "Note:",
+      "platformFee": "Platform Fee",
+      "sellerPayout": "Seller Payout",
       "openPaymentProof": "Open Payment Proof",
       "shippingAddress": "Shipping Address",
       "notFound": "Order not found",
@@ -359,6 +375,8 @@
       "paid": "Paid",
       "shipped": "Shipped",
       "delivered": "Delivered",
+      "delivery_confirmed": "Delivery Confirmed",
+      "payout_released": "Payout Released",
       "cancelled": "Cancelled"
     },
     "lowStock": {
@@ -410,6 +428,7 @@
       "reviewTitle": "Review Payment Proof",
       "noteLabel": "Note (optional)",
       "notePlaceholder": "Add a note for this decision",
+      "groupReviewHint": "This will approve/reject all orders in this payment group.",
       "approve": "Approve",
       "reject": "Reject",
       "reviewFailed": "Review failed",
@@ -459,6 +478,11 @@
       "normal": "Normal",
       "all": "All Skin Types"
     },
+    "payouts": {
+      "title": "Payouts",
+      "description": "Track your payment holds and releases",
+      "empty": "No payouts yet. Payouts appear after payment verification."
+    },
     "concern": {
       "acne": "Acne",
       "aging": "Aging",
@@ -498,5 +522,10 @@
     "qrNotConfigured": "Seller QR code is not configured yet. Please contact the seller.",
     "uploadProofHint": "After payment, upload your receipt below",
     "unknownSeller": "Unknown Seller"
+  },
+  "orders": {
+    "confirmDelivery": "Confirm Delivery Received",
+    "confirmDeliveryFailed": "Failed to confirm delivery. Please try again.",
+    "deliveryConfirmed": "Delivery confirmed! Thank you."
   }
 }

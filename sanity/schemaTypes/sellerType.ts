@@ -136,7 +136,16 @@ export const sellerType = defineType({
       title: "Bakong QR Image URL",
       type: "url",
       group: "payment",
+      description: "Legacy — platform now handles QR generation",
       validation: (rule) => [rule.uri({ scheme: ["http", "https"] })],
+    }),
+    defineField({
+      name: "telegramChatId",
+      title: "Telegram Chat ID",
+      type: "string",
+      group: "payment",
+      readOnly: true,
+      description: "Linked via Telegram bot for order notifications",
     }),
   ],
   preview: {

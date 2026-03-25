@@ -1,10 +1,12 @@
 import {
   Package,
+  PackageCheck,
   Truck,
   XCircle,
   CreditCard,
   Clock3,
   Receipt,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -14,6 +16,8 @@ export type OrderStatusValue =
   | "paid"
   | "shipped"
   | "delivered"
+  | "delivery_confirmed"
+  | "payout_released"
   | "cancelled";
 
 export interface OrderStatusConfig {
@@ -79,6 +83,24 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatusValue, OrderStatusConfig> =
       emoji: "",
       iconColor: "text-zinc-600 dark:text-zinc-400",
       iconBgColor: "bg-zinc-100 dark:bg-zinc-800",
+    },
+    delivery_confirmed: {
+      value: "delivery_confirmed",
+      label: "Delivery Confirmed",
+      color: "bg-teal-100 text-teal-800",
+      icon: PackageCheck,
+      emoji: "",
+      iconColor: "text-teal-600 dark:text-teal-400",
+      iconBgColor: "bg-teal-100 dark:bg-teal-900/30",
+    },
+    payout_released: {
+      value: "payout_released",
+      label: "Completed",
+      color: "bg-purple-100 text-purple-800",
+      icon: Wallet,
+      emoji: "",
+      iconColor: "text-purple-600 dark:text-purple-400",
+      iconBgColor: "bg-purple-100 dark:bg-purple-900/30",
     },
     cancelled: {
       value: "cancelled",

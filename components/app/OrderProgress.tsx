@@ -10,6 +10,7 @@ const STEPS: { key: string; statuses: OrderStatusValue[] }[] = [
   { key: "progress.confirmed", statuses: ["paid"] },
   { key: "progress.shipped", statuses: ["shipped"] },
   { key: "progress.delivered", statuses: ["delivered"] },
+  { key: "progress.deliveryConfirmed", statuses: ["delivery_confirmed", "payout_released"] },
 ];
 
 interface OrderProgressProps {

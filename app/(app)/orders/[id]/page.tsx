@@ -6,6 +6,7 @@ import { ArrowLeft, CreditCard, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PaymentProofForm } from "@/components/app/PaymentProofForm";
 import { OrderProgress } from "@/components/app/OrderProgress";
+import { DeliveryConfirmButton } from "@/components/app/DeliveryConfirmButton";
 import { sanityFetch } from "@/sanity/lib/live";
 import { ORDER_BY_ID_QUERY } from "@/lib/sanity/queries/orders";
 import { getOrderStatus } from "@/lib/constants/orderStatus";
@@ -232,6 +233,12 @@ export default async function OrderDetailPage({ params }: OrderPageProps) {
             status={order.status ?? "pending_payment"}
             paymentReference={order.paymentReference}
             paymentProofImageUrl={order.paymentProofImageUrl}
+          />
+
+          {/* Delivery Confirmation */}
+          <DeliveryConfirmButton
+            orderId={order._id}
+            status={order.status ?? "pending_payment"}
           />
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
   Clock,
   AlertTriangle,
   BarChart3,
+  CreditCard,
 } from "lucide-react";
 import { Providers } from "@/components/providers/Providers";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -44,6 +45,11 @@ const navItems = [
     key: "admin.nav.orders" as const,
     href: "/admin/orders",
     icon: ShoppingCart,
+  },
+  {
+    key: "admin.nav.payouts" as const,
+    href: "/admin/payouts",
+    icon: CreditCard,
   },
   {
     key: "admin.nav.storeProfile" as const,

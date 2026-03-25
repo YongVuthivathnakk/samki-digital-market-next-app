@@ -14,6 +14,8 @@ import {
   CreditCardIcon,
   DocumentsIcon,
   ArchiveIcon,
+  TransferIcon,
+  ThListIcon,
 } from "@sanity/icons";
 
 export const structure: StructureResolver = (S) =>
@@ -145,12 +147,78 @@ export const structure: StructureResolver = (S) =>
                     ]),
                 ),
               S.listItem()
+                .title("Delivery Confirmed")
+                .icon(CheckmarkCircleIcon)
+                .child(
+                  S.documentList()
+                    .title("Delivery Confirmed")
+                    .filter('_type == "order" && status == "delivery_confirmed"')
+                    .defaultOrdering([
+                      { field: "createdAt", direction: "desc" },
+                    ]),
+                ),
+              S.listItem()
+                .title("Payout Released")
+                .icon(TransferIcon)
+                .child(
+                  S.documentList()
+                    .title("Payout Released")
+                    .filter('_type == "order" && status == "payout_released"')
+                    .defaultOrdering([
+                      { field: "createdAt", direction: "desc" },
+                    ]),
+                ),
+              S.listItem()
                 .title("Cancelled")
                 .icon(CloseCircleIcon)
                 .child(
                   S.documentList()
                     .title("Cancelled Orders")
                     .filter('_type == "order" && status == "cancelled"')
+                    .defaultOrdering([
+                      { field: "createdAt", direction: "desc" },
+                    ]),
+                ),
+            ]),
+        ),
+
+      // ── Payouts ──
+      S.listItem()
+        .title("Payouts")
+        .icon(CreditCardIcon)
+        .child(
+          S.list()
+            .title("Payouts")
+            .items([
+              S.listItem()
+                .title("All Payouts")
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentTypeList("payout")
+                    .title("All Payouts")
+                    .defaultOrdering([
+                      { field: "createdAt", direction: "desc" },
+                    ]),
+                ),
+              S.divider(),
+              S.listItem()
+                .title("Held")
+                .icon(ClockIcon)
+                .child(
+                  S.documentList()
+                    .title("Held Payouts")
+                    .filter('_type == "payout" && status == "held"')
+                    .defaultOrdering([
+                      { field: "createdAt", direction: "desc" },
+                    ]),
+                ),
+              S.listItem()
+                .title("Released")
+                .icon(CheckmarkCircleIcon)
+                .child(
+                  S.documentList()
+                    .title("Released Payouts")
+                    .filter('_type == "payout" && status == "released"')
                     .defaultOrdering([
                       { field: "createdAt", direction: "desc" },
                     ]),

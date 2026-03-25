@@ -3,6 +3,8 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { client, writeClient } from "@/sanity/lib/client";
 import { PRODUCTS_BY_IDS_QUERY } from "@/lib/sanity/queries/products";
+import { generatePlatformKHQR } from "@/lib/bakong/generate-khqr";
+import { notifySellerNewOrder } from "@/lib/telegram/notify";
 
 interface CartItem {
   productId: string;
@@ -24,6 +26,9 @@ interface ShippingAddress {
 interface BakongCheckoutResult {
   success: boolean;
   orderGroupId?: string;
+  khqrString?: string;
+  expiresAt?: string;
+  grandTotal?: number;
   error?: string;
 }
 
@@ -35,10 +40,13 @@ function generateGroupId() {
   return `GRP-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 }
 
+const PLATFORM_FEE_PERCENT = Number(process.env.PLATFORM_FEE_PERCENT ?? "5");
+
 /**
- * Creates one order per seller for multi-seller Bakong checkout.
+ * Creates one order per seller for unified Bakong KHQR checkout.
  * Groups cart items by seller, validates stock/prices,
- * and creates separate order docs linked by orderGroupId.
+ * creates separate order docs linked by orderGroupId,
+ * and generates a single KHQR QR for the grand total.
  */
 export async function createBakongCheckout(
   items: CartItem[],
@@ -124,8 +132,9 @@ export async function createBakongCheckout(
     const userEmail = user.emailAddresses[0]?.emailAddress ?? "";
     const orderGroupId = generateGroupId();
 
-    // Create one order per seller
+    // Create one order per seller with platform fee calculation
     const transaction = writeClient.transaction();
+    let grandTotal = 0;
 
     for (const [, group] of sellerGroups) {
       const orderItems = group.items.map(({ product, quantity }, index) => ({
@@ -143,6 +152,10 @@ export async function createBakongCheckout(
         0,
       );
 
+      const platformFee = Math.round(total * PLATFORM_FEE_PERCENT) / 100;
+      const sellerPayoutAmount = total - platformFee;
+      grandTotal += total;
+
       transaction.create({
         _type: "order",
         orderNumber: generateOrderNumber(),
@@ -155,8 +168,10 @@ export async function createBakongCheckout(
         },
         items: orderItems,
         total,
+        platformFee,
+        sellerPayoutAmount,
         status: "pending_payment",
-        paymentMethod: "bakong_manual",
+        paymentMethod: "bakong_khqr",
         createdAt: new Date().toISOString(),
         ...(address && {
           address: {
@@ -173,7 +188,29 @@ export async function createBakongCheckout(
 
     await transaction.commit();
 
-    return { success: true, orderGroupId };
+    // Notify sellers via Telegram
+    for (const [, group] of sellerGroups) {
+      const sellerDoc = await client.fetch(
+        `*[_type == "seller" && _id == $id][0]{ telegramChatId }`,
+        { id: group.sellerId },
+      );
+      if (sellerDoc?.telegramChatId) {
+        const itemCount = group.items.reduce((sum, i) => sum + i.quantity, 0);
+        const sellerTotal = group.items.reduce(
+          (sum, i) => sum + Number(i.product.price ?? 0) * i.quantity,
+          0,
+        );
+        notifySellerNewOrder(sellerDoc.telegramChatId, orderGroupId, sellerTotal, itemCount).catch(() => {});
+      }
+    }
+
+    // Generate a single KHQR QR code for the grand total
+    const { khqrString, expiresAt } = generatePlatformKHQR(
+      grandTotal,
+      orderGroupId,
+    );
+
+    return { success: true, orderGroupId, khqrString, expiresAt, grandTotal };
   } catch (error) {
     console.error("Bakong checkout error:", error);
     return {

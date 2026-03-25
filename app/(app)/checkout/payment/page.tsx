@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { client } from "@/sanity/lib/client";
+import { generatePlatformKHQR } from "@/lib/bakong/generate-khqr";
 import { PaymentPageClient } from "./PaymentPageClient";
 
 interface PaymentPageProps {
@@ -47,7 +48,6 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
         storeName,
         "slug": slug.current,
         bakongAccountName,
-        bakongQrImageUrl,
         "logo": logo{
           asset->{
             _id,
@@ -57,6 +57,7 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
       },
       paymentMethod,
       paymentProofImageUrl,
+      paymentReference,
       paymentSubmittedAt,
       createdAt
     }`,
@@ -65,5 +66,37 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
 
   if (!orders || orders.length === 0) redirect("/checkout");
 
-  return <PaymentPageClient orders={orders} orderGroupId={group} />;
+  const grandTotal = orders.reduce(
+    (sum: number, o: { total: number | null }) => sum + (o.total ?? 0),
+    0,
+  );
+
+  // Generate KHQR for pending orders
+  const isPending = orders.some(
+    (o: { status: string | null }) =>
+      o.status === "pending_payment" || o.status === "payment_submitted",
+  );
+
+  let khqrString: string | null = null;
+  let expiresAt: string | null = null;
+
+  if (isPending) {
+    try {
+      const khqr = generatePlatformKHQR(grandTotal, group);
+      khqrString = khqr.khqrString;
+      expiresAt = khqr.expiresAt;
+    } catch {
+      // KHQR generation failed — page will show fallback
+    }
+  }
+
+  return (
+    <PaymentPageClient
+      orders={orders}
+      orderGroupId={group}
+      grandTotal={grandTotal}
+      initialKhqrString={khqrString}
+      initialExpiresAt={expiresAt}
+    />
+  );
 }
