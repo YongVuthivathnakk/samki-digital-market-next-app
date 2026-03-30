@@ -223,6 +223,7 @@
       "approvalPendingDesc": "Your seller application is being reviewed. We'll notify you once approved.",
       "backToStore": "Back to Store",
       "openStudio": "Open Studio",
+      "language": "Language",
       "connectionError": "Connection Error",
       "connectionErrorDesc": "Could not connect to the server. Please check your internet connection or try again later.",
       "retry": "Try Again"
@@ -248,7 +249,8 @@
       "orderStatus": "Order Status",
       "topCategory": "Category #{n}",
       "itemsSold": "items sold",
-      "noData": "No data available yet"
+      "noData": "No data available yet",
+      "demoData": "Showing sample data — real data will appear as orders come in"
     },
     "orders": {
       "title": "Orders",
@@ -420,8 +422,8 @@
     },
     "delete": {
       "confirmMessage": "Delete this product permanently? This cannot be undone.",
-      "deleteInStudio": "Delete in Studio",
-      "referencedTooltip": "This product is referenced by {count} order(s)",
+      "cannotDelete": "Cannot delete",
+      "referencedTooltip": "This product has {count} order(s) and cannot be deleted",
       "delete": "Delete"
     },
     "payment": {

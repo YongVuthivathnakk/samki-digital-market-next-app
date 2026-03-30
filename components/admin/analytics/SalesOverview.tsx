@@ -19,7 +19,27 @@ export function SalesOverview() {
     filter: `seller._ref == "${sellerId}"`,
   });
 
-  const { categoryStats, totalSales } = useMemo(() => {
+  const totalRevenue = (orders ?? []).reduce((sum, order) => {
+    const total = (order as unknown as Record<string, unknown>).total;
+    return sum + (typeof total === "number" ? total : 0);
+  }, 0);
+
+  const { categoryStats, totalSales, hasRealData } = useMemo(() => {
+    if (totalRevenue === 0) {
+      // Demo data
+      return {
+        categoryStats: [
+          { count: 142, pct: 38.2 },
+          { count: 98, pct: 26.3 },
+          { count: 67, pct: 18.0 },
+          { count: 41, pct: 11.0 },
+          { count: 24, pct: 6.5 },
+        ],
+        totalSales: 372,
+        hasRealData: false,
+      };
+    }
+
     const catMap = new Map<string, number>();
 
     for (const order of orders ?? []) {
@@ -45,8 +65,8 @@ export function SalesOverview() {
       .sort((a, b) => b.pct - a.pct)
       .slice(0, 5);
 
-    return { categoryStats: sorted, totalSales: total };
-  }, [orders, products]);
+    return { categoryStats: sorted, totalSales: total, hasRealData: true };
+  }, [orders, products, totalRevenue]);
 
   const barColors = [
     "bg-indigo-500 dark:bg-indigo-400",
@@ -66,9 +86,16 @@ export function SalesOverview() {
 
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-      <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-        {t("admin.analytics.salesOverview")}
-      </h3>
+      <div>
+        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+          {t("admin.analytics.salesOverview")}
+        </h3>
+        {!hasRealData && (
+          <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">
+            {t("admin.analytics.demoData")}
+          </p>
+        )}
+      </div>
 
       <div className="mt-4">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">

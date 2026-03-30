@@ -19,6 +19,11 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
+const DEMO_CHART_DATA = MONTHS.map((m, i) => ({
+  month: m,
+  sales: [820, 1350, 980, 1720, 2150, 1890, 2480, 2100, 2750, 3200, 2900, 3450][i],
+}));
+
 export function SalesAreaChart() {
   const { t } = useTranslation();
   const sellerId = useSellerId();
@@ -29,17 +34,26 @@ export function SalesAreaChart() {
     filter: `count(items[product._ref in *[_type=="product" && seller._ref=="${sellerId}"]._id]) > 0`,
   });
 
+  const totalRevenue = (orders ?? []).reduce((sum, order) => {
+    const total = (order as unknown as Record<string, unknown>).total;
+    return sum + (typeof total === "number" ? total : 0);
+  }, 0);
+
+  const hasRealData = totalRevenue > 0;
+
   const chartData = useMemo(() => {
+    if (!hasRealData) return DEMO_CHART_DATA;
+
     const monthlyTotals = new Array(12).fill(0);
 
     for (const order of orders ?? []) {
       const raw = order as unknown as Record<string, unknown>;
-      const dateStr = raw.orderDate as string | undefined;
+      const dateStr = (raw.createdAt as string | undefined) ?? (raw.orderDate as string | undefined);
       if (!dateStr) continue;
       const date = new Date(dateStr);
       if (date.getFullYear() !== year) continue;
       const month = date.getMonth();
-      const total = typeof raw.totalPrice === "number" ? raw.totalPrice : 0;
+      const total = typeof raw.total === "number" ? raw.total : 0;
       monthlyTotals[month] += total;
     }
 
@@ -47,14 +61,21 @@ export function SalesAreaChart() {
       month: m,
       sales: Math.round(monthlyTotals[i] * 100) / 100,
     }));
-  }, [orders, year]);
+  }, [orders, year, hasRealData]);
 
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-          {t("admin.analytics.salesStatistic")}
-        </h3>
+        <div>
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            {t("admin.analytics.salesStatistic")}
+          </h3>
+          {!hasRealData && (
+            <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">
+              {t("admin.analytics.demoData")}
+            </p>
+          )}
+        </div>
         <select
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}

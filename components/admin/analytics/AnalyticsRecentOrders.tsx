@@ -15,12 +15,28 @@ export function AnalyticsRecentOrders() {
     filter: `count(items[product._ref in *[_type=="product" && seller._ref=="${sellerId}"]._id]) > 0`,
   });
 
+  const totalRevenue = (orders ?? []).reduce((sum, order) => {
+    const total = (order as unknown as Record<string, unknown>).total;
+    return sum + (typeof total === "number" ? total : 0);
+  }, 0);
+
   const recentOrders = useMemo(() => {
-    if (!orders) return [];
+    if (totalRevenue === 0) {
+      // Demo data
+      return [
+        { id: "demo-1", orderNumber: "ORD-8A3F21", customer: "Sokha Phan", date: "Mar 27, 2026", items: 3, total: "$78.50", status: "delivered" },
+        { id: "demo-2", orderNumber: "ORD-7B2E19", customer: "Vicheka Mao", date: "Mar 26, 2026", items: 1, total: "$24.99", status: "shipped" },
+        { id: "demo-3", orderNumber: "ORD-6C1D87", customer: "Bopha Keo", date: "Mar 25, 2026", items: 2, total: "$45.00", status: "paid" },
+        { id: "demo-4", orderNumber: "ORD-5D0C65", customer: "Darith Sun", date: "Mar 24, 2026", items: 4, total: "$112.75", status: "delivered" },
+        { id: "demo-5", orderNumber: "ORD-4E9B43", customer: "Channary Ly", date: "Mar 23, 2026", items: 1, total: "$32.00", status: "payment_submitted" },
+        { id: "demo-6", orderNumber: "ORD-3F8A21", customer: "Kunthea Ros", date: "Mar 22, 2026", items: 2, total: "$56.50", status: "shipped" },
+      ];
+    }
+
     const sorted = [...orders]
       .sort((a, b) => {
-        const da = (a as unknown as Record<string, unknown>).orderDate as string | undefined;
-        const db = (b as unknown as Record<string, unknown>).orderDate as string | undefined;
+        const da = (a as unknown as Record<string, unknown>).createdAt as string | undefined;
+        const db = (b as unknown as Record<string, unknown>).createdAt as string | undefined;
         if (!da || !db) return 0;
         return new Date(db).getTime() - new Date(da).getTime();
       })
@@ -32,18 +48,20 @@ export function AnalyticsRecentOrders() {
         id: (raw._id as string) ?? `order-${index}`,
         orderNumber: (raw.orderNumber as string) ?? (raw._id as string) ?? "",
         customer: (raw.customerName as string) ?? (raw.email as string) ?? "-",
-        date: raw.orderDate
-          ? new Date(raw.orderDate as string).toLocaleDateString()
+        date: raw.createdAt
+          ? new Date(raw.createdAt as string).toLocaleDateString()
           : "-",
         items: Array.isArray(raw.items) ? raw.items.length : 0,
         total:
-          typeof raw.totalPrice === "number"
-            ? `$${raw.totalPrice.toFixed(2)}`
+          typeof raw.total === "number"
+            ? `$${raw.total.toFixed(2)}`
             : "$0",
         status: (raw.status as string) ?? "pending_payment",
       };
     });
-  }, [orders]);
+  }, [orders, totalRevenue]);
+
+  const hasRealData = totalRevenue > 0;
 
   const statusStyle = (status: string) => {
     switch (status) {
@@ -63,9 +81,16 @@ export function AnalyticsRecentOrders() {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-          {t("admin.recentOrders.title")}
-        </h3>
+        <div>
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            {t("admin.recentOrders.title")}
+          </h3>
+          {!hasRealData && (
+            <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">
+              {t("admin.analytics.demoData")}
+            </p>
+          )}
+        </div>
         <Link
           href="/admin/orders"
           className="text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"

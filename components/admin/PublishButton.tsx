@@ -8,7 +8,7 @@ import {
   discardDocument,
   type DocumentHandle,
 } from "@sanity/sdk-react";
-import { Save, Check, Loader2, Undo2 } from "lucide-react";
+import { ArrowUpCircle, Check, Loader2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -88,7 +88,7 @@ function PublishButtonContent({
         </>
       ) : (
         <>
-          <Save className="mr-2 h-4 w-4" />
+          <ArrowUpCircle className="mr-2 h-4 w-4" />
           {t("admin.publish.publish")}
         </>
       )}

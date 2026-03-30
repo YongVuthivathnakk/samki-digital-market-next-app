@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useSellerStatus } from "@/lib/hooks/useSellerStatus";
 import { SellerProvider } from "@/lib/hooks/useSellerContext";
+import { LanguageToggle } from "@/components/app/LanguageToggle";
 import { useTranslation, LanguageProvider } from "@/lib/i18n/context";
 
 const navItems = [
@@ -259,6 +260,12 @@ function AdminLayout({ children }: { children: React.ReactNode }) {
 
             {/* Footer */}
             <div className="space-y-2 border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+              <div className="flex items-center justify-between px-3 py-1">
+                <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                  {t("admin.layout.language")}
+                </span>
+                <LanguageToggle />
+              </div>
               <Link
                 href="/studio"
                 target="_blank"

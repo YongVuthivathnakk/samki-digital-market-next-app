@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useApplyDocumentActions,
@@ -87,21 +86,16 @@ function DeleteButtonContent({
     }
   };
 
-  // If orders reference this product, redirect to Studio for safe deletion
+  // If orders reference this product, disable deletion with a warning
   if (hasReferences) {
     const orderCount = referencingOrders?.length ?? 0;
     return (
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="destructive" size="sm" className="gap-1.5" asChild>
-              <Link
-                href={`/studio/structure/${handle.documentType};${baseId}`}
-                target="_blank"
-              >
-                <Trash2 className="h-4 w-4" />
-                {t("admin.delete.deleteInStudio")}
-              </Link>
+            <Button variant="destructive" size="sm" className="gap-1.5" disabled>
+              <Trash2 className="h-4 w-4" />
+              {t("admin.delete.delete")}
             </Button>
           </TooltipTrigger>
           <TooltipContent>

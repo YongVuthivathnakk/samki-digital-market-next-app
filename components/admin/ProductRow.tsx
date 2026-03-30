@@ -19,6 +19,7 @@ import { StockInput } from "./StockInput";
 import { PriceInput } from "./PriceInput";
 import { FeaturedToggle } from "./FeaturedToggle";
 import { PublishButton, RevertButton } from "./PublishButton";
+import { DeleteButton } from "./DeleteButton";
 
 interface ProductProjection {
   name: string;
@@ -214,6 +215,9 @@ function ProductRowContent(handle: DocumentHandle) {
       {/* Actions - Desktop only */}
       <TableCell className="hidden py-4 sm:table-cell">
         <div className="flex items-center justify-end gap-2">
+          <Suspense fallback={null}>
+            <DeleteButton handle={handle} />
+          </Suspense>
           <Suspense fallback={null}>
             <RevertButton {...handle} size="sm" />
           </Suspense>
