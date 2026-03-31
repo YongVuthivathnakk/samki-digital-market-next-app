@@ -78,6 +78,7 @@
     "paymentMethod": "Payment Method",
     "payWithCard": "Pay with Card",
     "payWithBakong": "Pay with Bakong",
+    "or": "or",
     "placeOrder": "Place Order",
     "processing": "Processing...",
     "total": "Total",
@@ -127,7 +128,11 @@
     "proofSubmittedDesc": "Your proof is being reviewed. You'll be notified once verified.",
     "qrUnavailable": "QR code could not be generated",
     "qrUnavailableDesc": "Please contact support or try again later. You can still upload payment proof manually.",
-    "orderBreakdown": "Order Breakdown by Seller"
+    "orderBreakdown": "Order Breakdown by Seller",
+    "stripeSuccess": "Payment Successful!",
+    "stripeSuccessDesc": "Your card payment has been processed. Your order is being prepared.",
+    "cardPaymentConfirmed": "Card payment confirmed",
+    "orderBeingProcessed": "Your order is being processed and you will receive a confirmation shortly."
   },
   "orders": {
     "title": "My Orders",

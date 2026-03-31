@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { SuccessClient } from "./SuccessClient";
+import { StripeSuccessClient } from "./StripeSuccessClient";
 import { getCheckoutSession } from "@/lib/actions/checkout";
 
 export const metadata = {
@@ -8,11 +9,18 @@ export const metadata = {
 };
 
 interface SuccessPageProps {
-  searchParams: Promise<{ order_id?: string }>;
+  searchParams: Promise<{ order_id?: string; stripe_session_id?: string }>;
 }
 
 export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   const params = await searchParams;
+
+  // Stripe card payment flow
+  if (params.stripe_session_id) {
+    return <StripeSuccessClient sessionId={params.stripe_session_id} />;
+  }
+
+  // Bakong payment flow
   const orderId = params.order_id;
 
   if (!orderId) {

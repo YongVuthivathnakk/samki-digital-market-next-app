@@ -78,8 +78,15 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       clerkUserId,
       userEmail,
       sanityCustomerId,
+      sellerId,
       productIds: productIdsString,
       quantities: quantitiesString,
+      addressName,
+      addressLine1,
+      addressLine2,
+      addressCity,
+      addressPostcode,
+      addressCountry,
     } = session.metadata ?? {};
 
     if (!clerkUserId || !productIdsString || !quantitiesString) {
@@ -109,18 +116,27 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     // Generate order number
     const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
-    // Extract shipping address
+    // Extract shipping address (prefer metadata, fallback to Stripe's)
     const shippingAddress = session.customer_details?.address;
-    const address = shippingAddress
+    const address = addressLine1
       ? {
-          name: session.customer_details?.name ?? "",
-          line1: shippingAddress.line1 ?? "",
-          line2: shippingAddress.line2 ?? "",
-          city: shippingAddress.city ?? "",
-          postcode: shippingAddress.postal_code ?? "",
-          country: shippingAddress.country ?? "",
+          name: addressName ?? "",
+          line1: addressLine1,
+          line2: addressLine2 ?? "",
+          city: addressCity ?? "",
+          postcode: addressPostcode ?? "",
+          country: addressCountry ?? "",
         }
-      : undefined;
+      : shippingAddress
+        ? {
+            name: session.customer_details?.name ?? "",
+            line1: shippingAddress.line1 ?? "",
+            line2: shippingAddress.line2 ?? "",
+            city: shippingAddress.city ?? "",
+            postcode: shippingAddress.postal_code ?? "",
+            country: shippingAddress.country ?? "",
+          }
+        : undefined;
 
     // Create order in Sanity with customer reference
     const order = await writeClient.create({
@@ -132,11 +148,18 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
           _ref: sanityCustomerId,
         },
       }),
+      ...(sellerId && {
+        seller: {
+          _type: "reference",
+          _ref: sellerId,
+        },
+      }),
       clerkUserId,
       email: userEmail ?? session.customer_details?.email ?? "",
       items: orderItems,
       total: (session.amount_total ?? 0) / 100,
       status: "paid",
+      paymentMethod: "stripe_card",
       stripePaymentId,
       address,
       createdAt: new Date().toISOString(),
